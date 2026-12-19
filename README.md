@@ -9,21 +9,35 @@ A DSA practice site by **Chirag Dhunna**. Search by problem, topic or LeetCode n
 | NeetCode | [Blind 75](https://neetcode.io/practice/practice/blind75), [NeetCode 150](https://neetcode.io/practice/practice/neetcode150), [NeetCode 250](https://neetcode.io/practice/practice/neetcode250) |
 | Striver | [180](https://takeuforward.org/prep-hub/strivers-180-master-dsa-patterns), [A2Z](https://takeuforward.org/prep-hub/strivers-a2z-dsa-sheet), [150](https://takeuforward.org/prep-hub/strivers-150-master-patterns-in-dsa), [75](https://takeuforward.org/prep-hub/strivers-75-sheet), [79](https://takeuforward.org/prep-hub/strivers-79-sheet) |
 
-The snapshot has 1,442 sheet entries, including repeat appearances and 42 theory lessons. Striver 180 and 79 list 179 and 68 entries respectively in this snapshot. The 560 distinct programming guides include 1,399 approaches with examples in Python 3, C++ and Java. All 75 Blind 75 guides include interactive dry runs. Some guides teach one approach, others compare several. Code examples are independent, and may rely on the judge's classes or on a custom function signature. C++ examples assume a GNU-compatible C++17 judge with the standard competitive programming header. They have not all been submitted to online judges.
+The snapshot has 1,442 sheet entries, including repeat appearances and 42 theory lessons. Striver 180 and 79 list 179 and 68 entries respectively in this snapshot. The 560 distinct programming guides include 1,399 approaches with examples in Python 3, C++ and Java. All 1,399 approaches have interactive dry runs. The 42 theory entries use shorter concept examples. Some guides teach one approach, others compare several. Code examples are independent, and may rely on the judge's classes or on a custom function signature. C++ examples assume a GNU-compatible C++17 judge with the standard competitive programming header. They have not all been submitted to online judges.
+
+## Illustrated walkthroughs
+
+Choose a title, select an approach and press **Play**. Use the arrow keys or drag the slider to pause at a particular operation. **Copy link** shares the chosen approach, including on mobile. Try [Two Sum](https://dsa-study-hub-navy.vercel.app/#blind75/two-sum?method=4), [Reverse Linked List](https://dsa-study-hub-navy.vercel.app/#blind75/reverse-linked-list?method=2) and [Maximum Depth](https://dsa-study-hub-navy.vercel.app/#blind75/maximum-depth-of-binary-tree?method=1).
+
+The static examples were built by running the included Python implementations on small inputs and annotating the steps. Long traces use selected checkpoints. Some compact expressions and library operations are broken down by hand. A diagram shows selected data for the active call. Arrays and large collections may be abbreviated. The C++ and Java versions can use different implementation details. The examples illustrate a particular input and do not guarantee correctness on every possible test.
+
+Each problem JSON includes a goal. Each method has its own demo with input, events, output and a concluding note. An event stores the Python line (zero for an illustrated concept), action, heading, explanation, visible values, function and sequence number. When editing a method, update its example and line references together. The browser renders these records locally and never executes submitted code. The diagrams use no AI service, paid animation library or database queries.
 
 ## Using the site
 
 - Free links is enabled by default. It keeps known LeetCode Premium exercises in the list with access to the local study material. External platforms control access to their own pages.
 - A play icon opens YouTube. Related lessons stand in where a dedicated video was unavailable. Some Striver exercises use an article or a related LeetCode variant.
 - Guests keep solved and saved entries in this browser. Accounts save them across devices. Repeated questions share a progress key. Mark completion manually. There is no connection to a LeetCode account.
-- Register with a username and password. Save these in a password manager. There is no email recovery. Guest progress is separate.
+- Choose **Continue with Google** to sign in through Firebase, or register with a username and password. Google student profiles use a separate identity. They do not merge with password accounts or gain administration rights by matching an email address. Save these in a password manager. There is no email recovery. Guest progress is separate.
 - Networking, Cloud, AI, ML and SQL are placeholders.
 
 ## Development
 
 Use Node.js 22 or newer. Run `npm ci`, then `npm test` and `npm run dev`. Optional checks with Python 3.11 or newer are `python tests/blind75.py` for the Blind 75 examples and `python tests/compare.py` to compare inversion and articulation-point algorithms on small inputs. The local preview binds to loopback, uses memory storage and forgets accounts on restart. To test local admin functionality, set `TEST_SETUP` to a random value of at least 32 characters before starting the preview. Its local-only administrator address is `admin@example.test`.
 
+Run `npm run build` to bundle the Firebase browser client, which loads only when the Google option is available. A local preview with no Firebase configuration uses password login alone. The diagram tests render every checkpoint. The Google tests use a local test signer.
+
 Static files live in `public/`. Each sheet row in `catalog.json` has a stable `uid` for admin changes and a `key` for progress. A practice row loads `problems/<solution or key>.json`. Keep these identifiers stable when extending the catalog. To update explanations, code, dry runs or sheet membership, edit the corresponding JSON files and run the tests.
+
+## Google sign-in
+
+Use Firebase Authentication on the Spark plan with billing disabled. Enable the Google provider and authorize the production hostname. Configure the public Firebase web client settings in the Vercel environment. The application uses in-memory Firebase persistence and exchanges a freshly signed, verified Google ID token for its own session cookie. The server validates the token signature, issuer, audience, timestamps and provider. The project stores the display name and a keyed account identifier, separate from password sign-in. It does not need a service account private key. Google manages the password for these profiles.
 
 ## Production
 
@@ -33,6 +47,7 @@ This project uses Vercel's static hosting and a Node function at `/api/study`. C
 | --- | --- |
 | `BLOB_READ_WRITE_TOKEN` | Access to the private account and catalog storage |
 | `SESSION_KEY` | Persistent random secret for account lookup and session verification. Changing it makes existing accounts inaccessible. |
+| `FIREBASE_WEB_CONFIG` | Firebase web app JSON containing apiKey, projectId, authDomain and appId. Omit to hide Google sign-in. |
 | `ADMIN_EMAIL` | Reserved administrator email |
 | `ADMIN_SETUP_CODE` | Random code of at least 32 characters for initial activation |
 

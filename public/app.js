@@ -1,3 +1,5 @@
+import {player} from './visuals.js';
+import {lessons} from './lessons.js';
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
@@ -80,7 +82,7 @@ function render(){
  }
  document.title=sheet.title+' · DSA Study Hub';
  const topics=topicList();
- const intro=sheet.id==='blind75'?'75 questions with step-by-step dry runs.':sheet.id==='s180'?'179 questions in the current Striver 180 sheet.':sheet.id==='s79'?'68 entries in the current Striver 79 sheet.':sheet.rows.length+' entries across '+topics.length+' topics.';
+ const intro=sheet.id==='blind75'?'75 questions with a visual dry run for every approach.':sheet.id==='s180'?'179 questions in the current Striver 180 sheet.':sheet.id==='s79'?'68 entries in the current Striver 79 sheet.':sheet.rows.length+' entries across '+topics.length+' topics.';
  $('#app').innerHTML='<div class="hero"><div><div class="eyebrow">DSA &nbsp; / &nbsp; '+sheet.creator+'</div><h1>'+esc(sheet.title)+'</h1><p class="sub">'+intro+' Python, C++ and Java.</p></div><div id="summary"></div></div>'+
  '<div class="cards"><div class="tabset">'+Object.keys(last).map(x=>'<button class="'+(sheet.creator===x?'active':'')+'" data-sheet="'+last[x]+'">'+x+'</button>').join('')+'</div><div class="sheetChoices">'+catalog.filter(s=>s.creator===sheet.creator).map(s=>'<button class="'+(s.id===sheet.id?'active':'')+'" data-sheet="'+s.id+'">'+esc(s.title)+(s.title.endsWith(' '+s.rows.length)?'':' <small>('+s.rows.length+')</small>')+'</button>').join('')+'</div></div>'+
  '<div class="workspace"><aside><div class="eyebrow">Topics</div><div class="topics"></div></aside><section class="maincol"><div class="filters"><label class="search">'+ico.search+'<input placeholder="Search this sheet by name, topic or #" aria-label="Search" type="search" id="query" value="'+esc(filters.q)+'"></label><select id="mobileTopic" aria-label="Topic">'+pick([['','All topics'],...topics.map(t=>[t,t])],filters.topic)+'</select><select id="level" aria-label="Difficulty">'+pick([['','All levels'],...['Easy','Medium','Hard',...(sheet.creator==='Striver'?['Lesson']:[])].map(x=>[x,x])],filters.level)+'</select><select id="status" aria-label="Status">'+pick([['','All progress'],['solved','Solved'],['unsolved','Unsolved'],['saved','Saved']],filters.status)+'</select><label class="field"><input id="free" type="checkbox" '+(filters.free?'checked':'')+'>Free links</label></div><div class="info"></div><div id="list"></div></section></div>';
@@ -129,18 +131,104 @@ function highlight(code){
   s+=esc(code.slice(start,m.index))+'<span class="'+(m[1]?'comment':m[2]?'lit':m[3]?'kw':'fn')+'">'+esc(m[0])+'</span>';start=m.index+m[0].length
  }return s+esc(code.slice(start))
 }
+let playing=null,selected=0;
 function paintCode(){
+ const m=solution.methods[selected];
  $('#langs').innerHTML=Object.entries(languages).map(([key,title])=>'<button class="'+(lang===key?'active':'')+'" data-lang="'+key+'">'+title+'</button>').join('');
- $$('.method').forEach((el,i)=>{
-  el.querySelector('summary').textContent=languages[lang]+' code';
-  el.querySelector('.codehead span').textContent=languages[lang];
-  el.querySelector('code').innerHTML=highlight(solution.methods[i][lang]);
- })
+ $('#codepane .codehead span').textContent=languages[lang];
+ $('#codepane pre code').innerHTML=highlight(m[lang])
 }
-function approach(m,i){
- let flags=m.flag==='*'?'<span class="tag">Recommended</span>':m.flag==='~'?'<span class="tag warning">May time out</span>':m.flag==='!'?'<span class="tag warning">Comparison only</span>':'';
- return '<article class="method" id="method'+i+'"><div class="tags"><h4>'+(i+1)+'. '+esc(m.label)+'</h4>'+flags+'</div><p>'+esc(m.why)+'</p><div class="cost">'+(m.time?'<span>Time <b>'+esc(m.time)+'</b></span>':'')+(m.space?'<span>Extra space <b>'+esc(m.space)+'</b></span>':'')+'</div><details '+(m.flag==='*'?'open':'')+'><summary>Code</summary><div class="code"><div class="codehead"><span></span><button class="btn" data-copy="'+i+'">Copy code</button></div><pre><code></code></pre></div></details></article>'
+function selectMethod(i,scroll=true){
+ playing?.stop();
+ const m=solution?.methods?.[i];if(!m)return;
+ selected=i;
+ const total=solution.methods.length;
+ const navigation=$$('#pickers button');
+ navigation.forEach((b,j)=>{b.classList.toggle('chosen',j===i);b.setAttribute('aria-pressed',j===i)});
+ $('#methodChoice').value=String(i);
+ const higher=solution.methods[i+1];
+ const flag=m.flag==='*'?'Recommended':m.flag==='~'?'May time out':m.flag==='!'?'Comparison only':'';
+ const extra=methodAdvice(m);
+ $('#workarea').innerHTML='<div class="context"><span class="eyebrow">Approach '+(i+1)+' of '+total+'</span>'+(flag?'<span class="tag '+(m.flag==='*'?'':'warning')+'">'+flag+'</span>':'')+'<button class="copyanchor" id="permalink">Copy link</button></div>'+
+ '<h2>'+esc(m.label)+'</h2><p class="lead">'+esc(m.why)+'</p>'+
+ '<div class="cost">'+(m.time?'<span>Time &nbsp;<b>'+esc(m.time)+'</b></span>':'')+(m.space?'<span>Extra space &nbsp;<b>'+esc(m.space)+'</b></span>':'')+'<button id="seekcode" class="link">See code ↓</button></div>'+
+ '<div id="demoview"></div>'+
+ '<div class="how"><h3>'+esc(extra[0])+'</h3><p>'+esc(extra[1])+'</p>'+
+ (extra[2]?'<p>'+esc(extra[2])+'</p>':'')+'</div>'+
+ (solution.steps&&m.flag==='*'?'<details class="handrun"><summary>Another look · illustrated example</summary>'+(solution.example?'<p class="example">'+esc(solution.example)+'</p>':'')+'<section class="run"><div class="line"><h3>Walk through it</h3><span id="stepCount" class="small"></span></div><div class="diagram" id="diagram"></div><p id="caption" aria-live="polite"></p><div class="line"><button class="btn" id="back">Back</button><div class="steps"></div><button class="btn dark" id="forward">Next</button></div></section></details>':'')+
+ (solution.tip?'<p class="tip"><b>Watch out</b> &nbsp;'+esc(solution.tip)+'</p>':'')+
+ '<section id="codepane" class="method" data-index="'+i+'"><div class="line"><h3>Solution code</h3><div id="langs" class="tabset"></div></div><p class="small">The walkthrough follows Python 3. Other implementations may use different names or operations.</p><div class="code"><div class="codehead"><span></span><button class="btn" data-copy="'+i+'">Copy code</button></div><pre><code></code></pre></div></section>'+
+ (higher?'<button class="nextmethod" data-method="'+(i+1)+'"><span class="eyebrow">Next approach →</span><strong>'+esc(higher.label)+'</strong></button>':'');
+ playing=player($('#demoview'),m);
+ if($('#diagram'))displayStep(0);
+ paintCode();
+ $('#seekcode').onclick=()=>$('#codepane').scrollIntoView({block:'start'});
+ const url=location.hash.split('?')[0]+'?method='+(i+1);
+ history.replaceState(history.state,'',url);
+ $('#permalink').onclick=async e=>{
+  try{await navigator.clipboard.writeText(location.href);e.target.textContent='Link copied'}catch{notice('Copy the address from your browser to share this approach.')}
+ };
+ if(scroll)$('#workarea').scrollIntoView({block:'start'})
 }
+function methodAdvice(m){
+ const title=m.label.toLowerCase(),code=m.python,info=(title+' '+m.why).toLowerCase();
+ if(solution.id===1)return [
+ ['Why start the second index one place later?','The first number cannot pair with itself. Starting j at i + 1 enforces that rule and prevents counting a pair twice.','Try 4 with 1, then 4 with 6. Neither gives 7. Moving i to the 1 leaves the pair 1 + 6, which works.'],
+ ['Why the pointers can move inward','After sorting, the smallest plus the largest tells you which values can be ruled out. If the sum is too large, even the smallest partner cannot rescue the larger value. Move the right pointer left.','Keep each number’s original position during the sort. Here 1 + 6 already equals 7. Return the original positions 1 and 2.'],
+ ['How the lookup saves a loop','Make a dictionary that pairs a value with its index. On the next pass, each number asks for just one value, the difference between it and the target.','The map has 4 → 0, 1 → 1 and 6 → 2. Looking for 3 fails. Looking for 6 succeeds at index 2. Check that the two indices differ.'],
+ ['Why we look up before inserting','After processing i numbers, the table contains only earlier positions. A successful lookup therefore guarantees two distinct indices.','At index 2 the value is 6. Subtract it from 7 to get 1. The table remembers that 1 was at index 1, so the answer is [1, 2].']
+ ][selected];
+ if(solution.id===217)return [
+ ['Which pairs need checking?','Three positions give three possible pairs. Check (0, 1), (0, 2) and, only if needed, (1, 2). Each unordered pair occurs once.','The second comparison already finds two 8s. With all distinct values the loop must try every pair.'],
+ ['Why neighbors are enough','Sorting groups every copy of a value together. Two equal values anywhere in the original list will therefore appear together in the sorted list.','A pass over [2, 8, 8] sees 2 and 8 first, then finds 8 and 8. Sorting takes most of the time.'],
+ ['What the set remembers','Before each lookup, the set represents every different number seen earlier. That makes a match proof that the current number has a partner at an earlier index.','For [8, 2, 8] the set grows to {8, 2}. The final 8 is already there. Testing before insertion prevents a value from matching itself.'],
+ ['Why comparing sizes works','A set keeps exactly one copy of each distinct number. If every input were unique, the two sizes would match.','The array has three elements and its set has two. The difference counts extra occurrences. This shortcut still needs memory for the set.']
+ ][selected];
+ if(/binary search|bisect/.test(title)||/bisect_left|bisect_right/.test(code))return ['Why half the search can be discarded','Binary search needs a boundary. On one side the condition fails, on the other it succeeds. The middle test decides which side could still contain the answer.','Track the left and right bounds in the dry run. Each update must shrink the interval. An insertion position can point just past the array, so check the boundary before reading a value.'];
+ if(/breadth.first|\bbfs\b|queue levels/.test(title))return ['What the queue guarantees','A queue serves the earliest entry first. Finish the current layer before processing a deeper layer. In a graph with equal edge costs, the first visit then uses the fewest edges.','Compare what leaves the front with what enters the back. Marking a state when you add it prevents two neighbors from scheduling it twice.'];
+ if(/backtrack|permutation|combination|subsets/.test(title)||/\.pop\(\)/.test(code)&&/backtrack/.test(code))return ['How to read the choices','Think of one partial answer as a path. Each choice extends it. After exploring that choice, return to the previous state and try the next option.','If a shared list is used, undo the last change before exploring its sibling. Save a copy of a finished path so later changes cannot rewrite it.'];
+ if(/sliding window|window/.test(title))return ['Follow the two boundaries','A window is one continuous part of the input. When a value enters on the right, update the count or total. When a value leaves on the left, undo its contribution.','The two pointers let consecutive windows share work. Check whether the right endpoint is included before calculating the length.'];
+ if(/two pointer|two end|meet in/.test(title))return ['Why each move matters','Two positions describe the part of the input still under consideration. Read the values at those positions together. Each comparison gives a reason to advance one or both positions.','Notice which position changes after the comparison. A single move can remove many candidate pairs from consideration.'];
+ if(/memo|top.down|cache/.test(title)||/@cache|@lru_cache/.test(code))return ['What gets reused','A recursive call asks a smaller question. Its arguments identify the state. Save the answer for that state the first time, then reuse it when another path asks the same question.','A cache saves repeated work. Count the different states, then consider how much work each state does. Deep calls can still use stack space.'];
+ if(/dynamic programming|bottom.up|tabulation|rolling/.test(title)||/\bdp\[/.test(code))return ['Reading the saved answers','Each entry stores an answer to a smaller version of this problem. Begin with a case whose answer is already known. The update rule combines known entries to fill a larger one.','Watch which entries are read before a new value is written. If only the previous row or a few nearby entries are needed, the same storage may be reusable.'];
+ if(/stack|monotonic/.test(title))return ['Read the stack from its top','The newest unfinished entry is examined first. A push keeps a value for later. A pop removes it once it has been resolved or is no longer useful.','Check whether an entry stores a value or its position. Positions preserve both order and distance.'];
+ if(/heap|priority queue/.test(title))return ['Why use a heap?','The top is the current smallest or largest candidate, depending on the chosen ordering. The rest of the heap only needs to respect its parent-child rule.','Removing the top lets another candidate rise into place. A heap is only partially ordered, so reading its internal array from left to right need not give a sorted list.'];
+ if(/trie|prefix tree/.test(info))return ['Reading a prefix tree','Each edge consumes one letter or one bit. Follow a path from the root to spell a prefix. Shared prefixes reuse the same path.','Reaching a node proves that a prefix exists. An end marker or a count records whether the whole key is present.'];
+ if(/linked list|\.next\b/.test(info+' '+code))return ['Read each link as an address','A node contains a value and a link to another node. A pointer names one node, while following next moves to its neighbor. Two different nodes may store the same value.','Before changing a link, check how the rest of the list will stay reachable. The first node may also change, so pay attention to the returned head.'];
+ if(/recurs|dfs|depth.first|tree/.test(title)||/\.left|\.right|def dfs/.test(code))return ['Follow one call at a time','Read the smallest case first. It supplies an answer without needing another call. The caller pauses while a smaller call works, then uses the returned value.','A repeated variable name in another call can hold a different value. Use the function and line shown at each step to follow the return to the parent.'];
+ if(/brute|enumerat|compare every/.test(title))return ['Why the direct search works','The direct approach tries the possible candidates and checks each against the goal. Trace the first rejected candidate and identify the exact comparison that rejects it.','Look for repeated calculations as the next candidate is tried. Those repeats are often the part that a faster approach can avoid.'];
+ if(/hash|dictionary|counter|\bset\b|lookup/.test(title))return ['Reading the lookup table','A set remembers whether a value is present. A dictionary associates each key with extra information, such as a count or a position. The key is what the algorithm can look up directly.','Pay attention to whether the current item is included at the time of the lookup. That order can change the answer.'];
+ if(/bitwise|bits?|xor/.test(title))return ['Read the bits from the right','The rightmost bit represents 1. Each place to its left is worth twice as much. AND keeps shared ones, OR keeps either one, and XOR keeps positions that differ.','Compare one bit position at a time. A shift changes which position is being examined.'];
+ const first=m.demo.events[0],last=m.demo.events.at(-1);
+ return ['Check your understanding','Start with the example and predict the first change. '+first[3]+' Advance the diagram to check your prediction.', 'Near the end, look for “'+last[2]+'”. '+last[3]+' Compare the result with the requested output, including whether it asks for a position, a count or the values themselves.'];
+}
+
+function renderGuide(q,m,title,intro,foot,idx){
+ let nav='';
+ if(m.length){
+  nav='<div class="methods"><div class="eyebrow">Approaches · '+m.length+'</div><div id="pickers">'+m.map((v,i)=>'<button data-method="'+i+'"><span>'+(i+1)+'</span>'+esc(v.label)+(v.flag==='*'?'<em title="Recommended" aria-label="Recommended">★</em>':'')+'</button>').join('')+'</div><select id="methodChoice" aria-label="Choose approach">'+pick(m.map((v,i)=>[String(i),(i+1)+'. '+v.label+(v.flag==='*'?' ★':'')]),'')+'</select></div>';
+ }
+ const baseNotes='<p class="readnote">Each diagram follows a small example. Longer runs use selected checkpoints. Index labels start at 0 unless stated otherwise. Blue marks a position and gold marks changed data. ∅ means no value.</p>';
+ $study.innerHTML=title+'<div class="reading"><section class="sidenotes"><div class="about">'+intro+'</div>'+nav+(m.length?baseNotes:'')+'</section><div class="paper"><article id="workarea"></article>'+foot+'</div></div>';
+ if(m.length){
+  const method=Number(new URLSearchParams(location.hash.split('?')[1]).get('method'))-1;
+  selectMethod(m[method]?method:Math.max(0,idx),false);
+  $('#methodChoice').onchange=e=>selectMethod(+e.target.value,false);
+ }else if(lessons[q.key]){
+  const [goal,label,...data]=lessons[q.key];
+  $('#workarea').innerHTML='<div class="eyebrow">Concept lesson</div><h2>'+esc(label)+'</h2><div id="demoview"></div><div class="how"><h3>Try it yourself</h3><p>'+esc(data.at(-1))+'</p></div>';
+  const pairs=data.slice(0,-1).map(x=>x.split('|'));
+  const [start,...parts]=pairs;
+  const last=parts.pop();
+  const view=s=>s.split(' ');
+  playing=player($('#demoview'),{python:'',begin:start[1],demo:{input:{example:view(start[0])},events:parts.map(([values,copy],j)=>[0,'focus','Follow the example',copy,{values:view(values)},'',j+1]),end:last[1],output:view(last[0])}});
+ }else $('#workarea').innerHTML='<h2>'+esc(q.name)+'</h1>';
+ $study.scrollTop=0;$('#exit').focus({preventScroll:true})
+}
+function pagebar(q){
+ return '<div class="readbar"><div><button class="btn" id="exit">← <span>'+esc(sheet.title)+'</span></button><span class="crumb">'+esc(q.topic)+'</span><div class="flex">'+(who?.admin?'<button class="btn" data-edit>Edit entry</button>':'')+'<button class="icon '+(check(q,'saved')?'saved':'')+'" data-bookmark="'+q.uid+'" aria-label="Bookmark">'+ico.bookmark+'</button><button class="btn dark" id="mark">'+(check(q)?'Solved ✓':'Mark solved')+'</button></div></div></div>';
+}
+
 function openQuestion(id){
  const q=find(id);if(!q)return;
  const key=sheet.id+'/'+q.key+(sheet.rows.find(r=>r.key===q.key).uid===id?'':'/'+q.uid);
@@ -156,9 +244,9 @@ function top(title,id='exit'){
 }
 const guideCache=new Map();
 async function study(q){
- const id=++runId;active=q;solution=null;hideNote();
+ playing?.stop();playing=null;const id=++runId;active=q;solution=null;hideNote();
  document.title=q.name+' · Study Hub';
- const title=top(sheet.title+'  /  '+q.topic);
+ const title=pagebar(q);
  $study.innerHTML=title+'<p class="loading">Loading '+esc(q.name)+'…</p>';
  if(!$study.open)$study.showModal();
  $study.scrollTop=0;
@@ -168,7 +256,7 @@ async function study(q){
    if(!guideCache.has(file)){
     const r=await fetch('/problems/'+file+'.json');
     if(!r.ok)throw Error();
-    guideCache.set(file,await r.json())
+    if(guideCache.size>=28)guideCache.delete(guideCache.keys().next().value);guideCache.set(file,await r.json())
    }
    if(id!==runId)return;
    solution=guideCache.get(file);
@@ -176,39 +264,29 @@ async function study(q){
  }
  const m=solution?.methods||[];
  const idx=m.findIndex(v=>v.flag==='*'),pos=visible.findIndex(x=>x.uid===q.uid),prev=visible[pos-1],next=visible[pos+1];
- const goal=solution?.goal;
+ const goal=solution?.goal||lessons[q.key]?.[0];
  const primary=q.url||(!q.premium&&lc(q))||(!q.leetcode&&q.learn);
- let content='<div class="tags"><span class="tag '+q.level+'">'+esc(q.level)+'</span>'+(q.number?'<span class="small">#'+q.number+'</span>':'')+(q.pattern&&q.pattern!==q.topic?'<span class="small">'+esc(q.pattern)+'</span>':'')+'</div><h2 id="studytitle">'+esc(q.name)+'</h2>';
- if(goal)content+='<p>'+esc(goal)+'</p>';
+ let content='<div class="tags"><span class="tag '+q.level+'">'+esc(q.level)+'</span>'+(q.number?'<span class="small">#'+q.number+'</span>':'')+(q.pattern&&q.pattern!==q.topic?'<span class="small">'+esc(q.pattern)+'</span>':'')+'</div><h1 id="studytitle">'+esc(q.name)+'</h1>';
+ if(goal)content+='<p class="goal">'+esc(goal)+'</p>';
  if(q.note)content+='<p class="example">'+esc(q.note)+'</p>';
- if(q.theory)content+='<p>Watch this lesson and mark it complete when you’ve practiced the concept. It is a theory entry in the original sheet.</p>';
+ if(q.theory&&!goal)content+='<p>Watch this lesson and mark it complete when you’ve practiced the concept. It is a theory entry in the original sheet.</p>';
  if(q.premium&&filters.free)content+='<p class="small">LeetCode marks this problem as Premium. The code and videos here are available without a subscription.</p>';
  if(q.related)content+='<p class="small">The LeetCode exercise is a related variant. The code below addresses this sheet’s version.</p>';
- if(solution&&!goal&&solution.source!=='original'&&solution.title.toLowerCase()!==q.name.toLowerCase())content+='<p class="small">The sheet links this entry to <b>'+esc(solution.title)+'</b>. The implementations follow that version. Check its inputs if the sheet uses a different variant.</p>';
- content+='<div class="flex">'+(primary?link(primary,q.url?'Practice link':!q.leetcode?'Read article':q.related?'Related LeetCode':'Open LeetCode','btn dark'):'')+(q.premium&&!filters.free?link(lc(q),'LeetCode Premium','btn'):'')+link(video(q),ico.video+(q.videoURL?'YouTube':q.videoBy==='Related lesson'?'Related video':q.videoBy+' video'),'btn')+'<button class="btn" id="mark">'+(check(q)?'Solved ✓':'Mark solved')+'</button><button class="icon '+(check(q,'saved')?'saved':'')+'" data-bookmark="'+q.uid+'" aria-label="Bookmark">'+ico.bookmark+'</button></div>';
- if(m.length){
-  content+='<div class="flex"><select id="jump" aria-label="Jump to a solution">'+pick([['','Jump to a solution'],...m.map((v,i)=>[String(i),(i+1)+'. '+v.label])],'')+'</select><button class="btn soft" data-jump="'+idx+'">'+ico.code+'See code</button></div>';
-  if(solution.example)content+='<p class="example"><b>Example</b> &nbsp;'+esc(solution.example)+'</p>';
-  if(solution.steps)content+='<section class="run"><div class="line"><h3>Dry run</h3><span id="stepCount" class="small"></span></div><div class="small">'+esc(m[idx].label)+'</div><div class="diagram" id="diagram"></div><p id="caption" aria-live="polite"></p><div class="line"><button class="btn" id="back">Back</button><div class="steps"></div><button class="btn dark" id="forward">Next</button></div></section>';
-  if(solution.tip)content+='<p class="tip"><b>Watch out</b> &nbsp;'+esc(solution.tip)+'</p>';
-  if(solution.source==='original')content+='<p class="small">Practice example with its own input signature. Read the solve function or data structure below for the expected arguments.</p>';
-  content+='<div class="line langbar"><h3>Solutions ('+m.length+')</h3><div id="langs" class="tabset"></div></div>'+m.map(approach).join('');
- }
+ if(solution&&solution.source!=='original'&&solution.title.toLowerCase()!==q.name.toLowerCase())content+='<p class="small">The sheet links this entry to <b>'+esc(solution.title)+'</b>. The implementations follow that version. Check its inputs if the sheet uses a different variant.</p>';
+ content+='<div class="resources">'+(primary?link(primary,q.url?'Practice ↗':q.learn===primary?'Article ↗':q.related?'Related ↗':'LeetCode ↗','btn soft'):'')+(q.premium&&!filters.free?link(lc(q),'Premium ↗','btn'):'')+link(video(q),ico.video+(q.videoURL?'YouTube':q.videoBy==='Related lesson'?'Related video':q.videoBy+' video'),'btn watch')+'</div>';
+ const intro=content;
+ content='';
  let refs=[];
  if(q.learn)refs.push(link(q.learn,'Striver reference'));
  if(solution?.source==='neetcode')refs.push(link('https://github.com/neetcode-gh/leetcode/blob/458175e3e750e29a405ab1e82bdbb12cc25594d3/articles/'+solution.ref+'.md','Adapted from NeetCode · MIT'));
  if(solution?.source==='doocs')refs.push(link('https://github.com/doocs/leetcode/blob/'+credits.doocsRev+'/'+solution.ref,'Adapted from Doocs · CC BY-SA 4.0'));
  if(refs.length)content+='<div class="refs">'+refs.join(' &nbsp; · &nbsp; ')+' &nbsp; <button class="link" data-credits>Credits</button></div>';
  content+='<div class="line"><button '+(prev?'data-read="'+prev.uid+'"':'disabled')+' class="btn">Previous</button><span class="small">'+(pos>=0?(pos+1)+' / '+visible.length:'')+'</span><button '+(next?'data-read="'+next.uid+'"':'disabled')+' class="btn">Next question</button></div>';
- $study.innerHTML=title+'<div class="inner">'+content+'</div>';
- if(m.length){paintCode();$('#jump').onchange=e=>{if(e.target.value!=='')jump(+e.target.value);e.target.value=''}}
- if(solution?.steps)displayStep(0);
- $study.scrollTop=0;$('#exit').focus({preventScroll:true})
+ renderGuide(q,m,title,intro,content,idx);
 }
-function jump(i){const el=$('#method'+i);el.querySelector('details').open=true;el.scrollIntoView({block:'start'})}
 async function copy(btn,i){
  try{await navigator.clipboard.writeText(solution.methods[i][lang]);btn.textContent='Copied'}
- catch{const r=document.createRange();r.selectNodeContents($('#method'+i+' code'));const s=window.getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='Selected · copy now'}
+ catch{const r=document.createRange();r.selectNodeContents($('#codepane pre code'));const s=window.getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='Selected · copy now'}
  setTimeout(()=>btn.textContent='Copy code',1800)
 }
 
@@ -239,10 +317,41 @@ function modal(title,html,wide=false){
  if(!panel.open)panel.showModal();
  panel.scrollTop=0
 }
+let googleReady;
+function loadGoogle(){
+ if(!googleReady)googleReady=api('googleConfig').then(async({config})=>{
+  if(!config)return null;
+  const library=await import('/google.js');
+  library.start(config);
+  return library;
+ }).catch(()=>{googleReady=null;return null});
+ return googleReady;
+}
+async function addGoogle(){
+ const form=$('#auth');
+ const google=await loadGoogle();
+ if(!google||!form?.isConnected)return;
+ const group=document.createElement('div');
+ group.className='glogin';
+ group.innerHTML='<button type="button" class="btn"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.2c0-.7-.06-1.4-.2-2H12v4.1h6a5.2 5.2 0 0 1-2.2 3.3v2.7h3.5c2.1-1.9 3.3-4.7 3.3-8.1Z"/><path fill="#34A853" d="M12 23a10.5 10.5 0 0 0 7.3-2.7l-3.5-2.7a6.6 6.6 0 0 1-10-3.5H2.1v2.8A11 11 0 0 0 12 23Z"/><path fill="#FBBC05" d="M5.8 14.1a6.8 6.8 0 0 1 0-4.2V7.1H2.1a11 11 0 0 0 0 9.8Z"/><path fill="#EA4335" d="M12 5.3c1.7 0 3.1.6 4.2 1.6L19.4 4A10.8 10.8 0 0 0 2.1 7.1l3.7 2.8A6.6 6.6 0 0 1 12 5.3Z"/></svg>Continue with Google</button><small>Google creates a separate student profile. Use your original login to keep earlier progress.</small><div class="error" role="alert"></div><div class="divider">or use a password</div>';
+ form.before(group);
+ const btn=group.querySelector('button'),error=group.querySelector('.error');
+ btn.onclick=async()=>{
+  error.textContent='';btn.disabled=true;
+  try{
+   const idToken=await google.openGoogle();
+   if(!form.isConnected||!panel.open)return;
+   who=await api('google',{idToken});panel.close();render();notice('Signed in as '+who.name);
+  }catch(e){
+   error.textContent=e.code==='auth/popup-blocked'?'Allow pop-ups for Study Hub to continue.':e.code==='auth/popup-closed-by-user'?'Google sign-in canceled.':e.code?'Google sign-in is unavailable. Please try again.':e.message;
+  }finally{btn.disabled=false}
+ };
+}
 function auth(mode='login'){
  const create=mode==='register',activation=mode==='activate';
  const title=activation?'Set up administrator':create?'Create a free account':'Sign in';
  modal(title,'<div class="tabset">'+[['login','Sign in'],['register','Register'],['activate','Admin setup']].map(([k,t])=>'<button class="'+(mode===k?'active':'')+'" data-auth="'+k+'">'+t+'</button>').join('')+'</div><p class="small">'+(activation?'First use only. Use the reserved admin email and your private ADMIN_SETUP_CODE from the Vercel production settings. You choose your own password here.':create?'Choose a unique username. Save it and your password in a password manager. There is no email recovery. Guest progress stays separate on this device.':'Your progress and saved questions follow your account. Administrators sign in with their reserved email.')+'</p><form id="auth"><label>'+(activation?'Admin email':create?'Username':'Username or admin email')+'<input type="'+(activation?'email':'text')+'" name="login" required autocapitalize="none" autocomplete="username" maxlength="180"></label>'+(activation?'<label>One-time setup code<input type="password" autocomplete="off" name="setup" required></label>':'')+'<label>Password<input name="password" type="password" required minlength="10" maxlength="72" placeholder="At least 10 characters" autocomplete="'+(mode==='login'?'current-password':'new-password')+'"></label>'+(mode!=='login'?'<label>Confirm password<input type="password" required name="repeat" autocomplete="new-password"></label>':'')+'<span role="alert" class="error"></span><button class="btn dark">'+title+'</button></form>');
+ if(!activation)addGoogle();
  formHandler(async data=>{
   if(mode!=='login'&&data.password!==data.repeat)throw Error('The passwords do not match.');
   delete data.repeat;
@@ -260,7 +369,7 @@ function formHandler(fn){
 function account(){
  if(!who){auth();return}
  const values=Object.values(who.progress);
- modal(who.name,'<p>'+values.filter(x=>x.solved).length+' completed · '+values.filter(x=>x.saved).length+' saved across all sheets.</p>'+(who.admin?'<p class="example">Administrator access is active. Open a question and select <b>Edit entry</b> to change that sheet’s title, level, topic, practice link, video or study note.</p>':'')+'<div class="flex"><button class="btn" id="password">Change password</button><button class="btn dark" id="logout">Sign out</button></div>')
+ modal(who.name,'<p>'+values.filter(x=>x.solved).length+' completed · '+values.filter(x=>x.saved).length+' saved across all sheets.</p>'+(who.admin?'<p class="example">Administrator access is active. Open a question and select <b>Edit entry</b> to change that sheet’s title, level, topic, practice link, video or study note.</p>':'')+'<div class="flex">'+(who.google?'<span class="small">Signed in with Google</span>':'<button class="btn" id="password">Change password</button>')+'<button class="btn dark" id="logout">Sign out</button></div>')
 }
 function password(){
  modal('Change password','<p class="small">This will sign out your other sessions.</p><form><label>Current password<input name="current" required type="password" autocomplete="current-password"></label><label>New password<input name="next" type="password" required minlength="10" maxlength="72" autocomplete="new-password"></label><label>Confirm password<input name="repeat" required type="password" autocomplete="new-password"></label><span class="error" role="alert"></span><button class="btn dark">Update password</button></form>');
@@ -275,13 +384,13 @@ function editor(){
  formHandler(save);$('#restore').onclick=async e=>{if(e.target.textContent!=='Confirm restore'){e.target.textContent='Confirm restore';return}try{await save({reset:true})}catch(error){$('#panel .error').textContent=error.message}}
 }
 function info(){
- modal('How to study','<p>Choose a creator, then a sheet. Select a title for the guide or use LeetCode to practice in a new tab. The red play button opens a YouTube lesson.</p><p><b>Free links</b> keeps the full list and replaces known Premium destinations with the included material. Independent sites can change their access rules. No purchase is required here.</p><p>Use the language tabs to switch every solution on the page. Blind 75 includes illustrated dry runs with orange for the current step and green for values already used. Some methods show slow baselines or constraint-breaking comparisons for study.</p><p><b>Guest progress</b> stays in this browser. A free username and password save progress privately across devices. Check an entry when you finish it. Identical questions can share progress across sheets. A bookmark saves an entry for review.</p><p>Striver levels map Basic to Easy, Core to Medium, and Pro to Hard. Sheet names are preserved even if the current list is shorter. Lessons are separate from practice tasks. Some linked LeetCode exercises use different input formats.</p><p>Each implementation is a separate example. LeetCode supplies node classes and common imports. Time and space notes describe the approach and may vary by language. Deep recursive or brute-force versions can exceed judge limits.</p><p class="small">Account storage uses Vercel Hobby. If the free storage quota runs out, use guest mode until it resets.</p>',true)
+ modal('How to study','<p>Choose a creator, then a sheet. Select a title for the guide or use LeetCode to practice in a new tab. The red play button opens a YouTube lesson.</p><p><b>Free links</b> keeps the full list and replaces known Premium destinations with the included material. Independent sites can change their access rules. No purchase is required here.</p><p>Pick an approach to see its explanation, interactive diagram and code. Use the arrow keys, slider or Play to step through the example. Switch language in the code panel. Copy link opens that exact approach. Some methods show slow baselines or constraint-breaking comparisons for study.</p><p><b>Guest progress</b> stays in this browser. A free username and password save progress privately across devices. Check an entry when you finish it. Identical questions can share progress across sheets. A bookmark saves an entry for review.</p><p>Striver levels map Basic to Easy, Core to Medium, and Pro to Hard. Sheet names are preserved even if the current list is shorter. Lessons are separate from practice tasks. Some linked LeetCode exercises use different input formats.</p><p>Each implementation is a separate example. LeetCode supplies node classes and common imports. Time and space notes describe the approach and may vary by language. Deep recursive or brute-force versions can exceed judge limits.</p><p class="small">Account storage uses Vercel Hobby. If the free storage quota runs out, use guest mode until it resets.</p>',true)
 }
 function sources(){
  modal('Sources & licenses','<p>Study Hub by Chirag Dhunna. Sheet titles, problem references and original video links are credited to their creators. This independent study tool does not represent LeetCode, NeetCode or takeUforward.</p><div class="refs">'+catalog.map(x=>link(x.url,x.title)).join(' · ')+'</div><p>The Blind 75 walkthroughs and additional practice examples are original to this guide. Other explanations and code are adapted from the projects below, with formatting, interface and language changes. Some entries link to a related YouTube tutorial when the original sheet has no video.</p><h3>NeetCode</h3><div class="refs">'+link('https://github.com/neetcode-gh/leetcode/tree/'+credits.neon,'neetcode-gh/leetcode · MIT')+'</div><pre>'+esc(credits.neetcode)+'</pre><h3>Doocs</h3><div class="refs">'+link('https://github.com/doocs/leetcode/tree/'+credits.doocsRev,'Doocs LeetCode solutions')+' · '+link('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')+'</div><p>The Doocs adaptations are distributed under CC BY-SA 4.0. Per-entry source links identify them.</p><details><summary>Full CC BY-SA license</summary><pre>'+esc(credits.doocs)+'</pre></details>',true)
 }
 function route(){
- const [id,key,entry]=location.hash.slice(1).split('/');
+ const [id,key,entry]=location.hash.slice(1).split('?')[0].split('/');
  const current=catalog.find(x=>x.id===id)||sheet||catalog[0];
  const changed=sheet?.id!==current.id;
  if(changed){sheet=current;fresh();last[sheet.creator]=sheet.id}
@@ -290,7 +399,7 @@ function route(){
   const q=rows().find(r=>r.key===key&&(!entry||entry===r.uid));
   if(q){study(q);return}
  }
- if($study.open){runId++;hideNote();$study.close();active=null;solution=null}
+ if($study.open){playing?.stop();runId++;hideNote();$study.close();active=null;solution=null}
  if($('#list'))document.title=sheet.title+' · Study Hub'
 }
 document.addEventListener('change',e=>{if(e.target.dataset.done)status(e.target.dataset.done,'solved',e.target.checked)});
@@ -305,7 +414,7 @@ document.addEventListener('click',async e=>{
  if(d.read)openQuestion(d.read);
  if(d.bookmark){const q=find(d.bookmark);status(q.uid,'saved',!check(q,'saved'));if($study.open)b.classList.toggle('saved',check(q,'saved'))}
  if('step'in d)displayStep(+d.step);
- if('jump'in d)jump(+d.jump);
+ if('method'in d)selectMethod(+d.method);
  if(d.lang){lang=d.lang;persist('study-lang',lang);paintCode()}
  if('copy'in d)copy(b,+d.copy);
  if('account'in d)account();
@@ -330,7 +439,7 @@ for(const d of [$study,panel])d.addEventListener('click',e=>{
  const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d===panel?panel.close():closeStudy()
 });
 $study.oncancel=e=>{e.preventDefault();closeStudy()};
-$study.onkeydown=e=>{if(solution?.steps&&['ArrowRight','ArrowLeft'].includes(e.key)&&!e.target.closest('details,select,input,textarea')){displayStep(step+(e.key==='ArrowRight'?1:-1));e.preventDefault()}};
+$study.onkeydown=e=>{if(playing&&['ArrowRight','ArrowLeft'].includes(e.key)&&!e.target.closest('select,input,textarea')){const stride=e.key==='ArrowRight'?1:-1;if(e.target.closest('.handrun'))displayStep(step+stride);else playing.advance(stride);e.preventDefault()}};
 panel.onclose=()=>{if(panel.contains($('#notice')))hideNote()};
 const readJSON=async url=>{const r=await fetch(url,{signal:AbortSignal.timeout(url.startsWith('/api/')?7000:30000)});if(!r.ok)throw Error('load');return r.json()};
 let credits;

@@ -3,8 +3,10 @@
   "version": "1.0.0",
   "description": "Chirag Dhunna's DSA study sheets with code, walkthroughs and personal progress.",
   "scripts": {
-    "test": "node --test tests/study.test.js",
-    "dev": "node tests/local.mjs"
+    "test": "node --test tests/study.test.js tests/google.test.js tests/diagrams.test.js",
+    "dev": "node tests/local.mjs",
+    "build": "esbuild google-entry.js --bundle --minify --legal-comments=inline --format=esm --platform=browser --outfile=public/google.js",
+    "predev": "npm run build"
   },
   "repository": {
     "type": "git",
@@ -16,7 +18,13 @@
   "type": "module",
   "homepage": "https://github.com/chiragdhunna/dsa-study-hub#readme",
   "dependencies": {
+    "@firebase/app": "^0.16.2",
+    "@firebase/auth": "^1.13.6",
     "@vercel/blob": "3.0.0",
-    "bcryptjs": "3.0.3"
+    "bcryptjs": "3.0.3",
+    "jose": "^6.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }
