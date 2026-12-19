@@ -24,7 +24,7 @@ Each problem JSON includes a goal. Each method has its own demo with input, even
 - Free links is enabled by default. It keeps known LeetCode Premium exercises in the list with access to the local study material. External platforms control access to their own pages.
 - A play icon opens YouTube. Related lessons stand in where a dedicated video was unavailable. Some Striver exercises use an article or a related LeetCode variant.
 - Guests keep solved and saved entries in this browser. Accounts save them across devices. Repeated questions share a progress key. Mark completion manually. There is no connection to a LeetCode account.
-- Choose **Continue with Google** to sign in through Firebase, or register with a username and password. Google student profiles use a separate identity. They do not merge with password accounts or gain administration rights by matching an email address. Save these in a password manager. There is no email recovery. Guest progress is separate.
+- Choose **Continue with Google** to sign in through Firebase, or register with a username and password. Google, password and guest profiles keep separate progress. Save any password you create in a password manager. There is no email recovery for password accounts.
 - Networking, Cloud, AI, ML and SQL are placeholders.
 
 ## Development
@@ -48,10 +48,16 @@ This project uses Vercel's static hosting and a Node function at `/api/study`. C
 | `BLOB_READ_WRITE_TOKEN` | Access to the private account and catalog storage |
 | `SESSION_KEY` | Persistent random secret for account lookup and session verification. Changing it makes existing accounts inaccessible. |
 | `FIREBASE_WEB_CONFIG` | Firebase web app JSON containing apiKey, projectId, authDomain and appId. Omit to hide Google sign-in. |
-| `ADMIN_EMAIL` | Reserved administrator email |
-| `ADMIN_SETUP_CODE` | Random code of at least 32 characters for initial activation |
+| `ADMIN_EMAIL` | Reserved administrator email used for the verified Google sign-in and optional password login |
+| `ADMIN_SETUP_CODE` | Optional random code of at least 32 characters for initial password activation |
 
-Under **Sign in → Admin setup**, enter the reserved address and setup code, then pick a password. Subsequent sign-ins use the reserved address and password. Open a question and choose **Edit entry** to change a title, topic, level, practice link, video link or public study note for that sheet. **Restore original entry** removes the override. Other browsers may take a minute to see updates.
+### Administrator access
+
+Use **Sign in → Continue with Google** and select the account configured in `ADMIN_EMAIL`. No setup code or separate password is required. If you signed in before this feature was released, sign out and sign in again. The server checks the verified email in the signed Firebase token against the configured address. The new session receives admin access and keeps the original Google profile’s progress. Other Google accounts remain students.
+
+**Admin setup** is optional. It creates a separate password login using the reserved address and the private setup code. It is unnecessary for Google sign-in.
+
+Open a question and choose **Edit entry** to change a title, topic, level, practice link, video link or public study note for that sheet. **Restore original entry** removes the override. Other browsers may take a minute to see updates.
 
 The server stores account names, password hashes, session digests and progress in private storage. Student progress is scoped to the signed-in user. Sessions expire after 30 days. Rate limiting is per function instance. Use this personal project within [Hobby limits](https://vercel.com/docs/plans/hobby) and [Blob quotas](https://vercel.com/docs/vercel-blob/usage-and-pricing). If storage is unavailable, guest tracking still works while the static site is accessible.
 
