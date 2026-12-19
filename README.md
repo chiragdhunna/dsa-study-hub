@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://dsa-study-hub-navy.vercel.app/"><picture>
+  <a id="study-hub" name="study-hub"></a><a href="https://dsa-study-hub-navy.vercel.app/"><picture>
     <source media="(max-width: 600px)" srcset="docs/readme/cover-mobile.svg">
     <img src="docs/readme/cover.svg" width="100%" alt="Study Hub by Chirag Dhunna · Data structures and algorithms · 8 practice sheets, 560 coding guides, 1,399 approaches and 42 theory lessons">
   </picture></a>
@@ -234,5 +234,5 @@ Other Google accounts remain students. **Admin setup** creates an optional, sepa
 - Changes include formatting, shortened explanations, interface adjustments, imports and additional examples. Each adapted guide links to its upstream article. The site includes the notices in [credits.json](public/credits.json).
 
 <p align="center">
-  <a href="https://dsa-study-hub-navy.vercel.app/"><strong>Open Study Hub ↗</strong></a> &nbsp;·&nbsp; <a href="https://github.com/chiragdhunna/dsa-study-hub#readme">Back to top ↑</a>
+  <a href="https://dsa-study-hub-navy.vercel.app/"><strong>Open Study Hub ↗</strong></a> &nbsp;·&nbsp; <a href="#study-hub">Back to top ↑</a>
 </p>
