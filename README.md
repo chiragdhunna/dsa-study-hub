@@ -1,5 +1,7 @@
 # Study Hub
 
+[Open Study Hub](https://dsa-study-hub-navy.vercel.app) · [Example walkthrough](https://dsa-study-hub-navy.vercel.app/#blind75/two-sum)
+
 A DSA practice site by **Chirag Dhunna**. Search by problem, topic or LeetCode number. Pick a language, walk through an example, and check off the problems you solve.
 
 | Collection | Included sheets |
@@ -7,7 +9,7 @@ A DSA practice site by **Chirag Dhunna**. Search by problem, topic or LeetCode n
 | NeetCode | [Blind 75](https://neetcode.io/practice/practice/blind75), [NeetCode 150](https://neetcode.io/practice/practice/neetcode150), [NeetCode 250](https://neetcode.io/practice/practice/neetcode250) |
 | Striver | [180](https://takeuforward.org/prep-hub/strivers-180-master-dsa-patterns), [A2Z](https://takeuforward.org/prep-hub/strivers-a2z-dsa-sheet), [150](https://takeuforward.org/prep-hub/strivers-150-master-patterns-in-dsa), [75](https://takeuforward.org/prep-hub/strivers-75-sheet), [79](https://takeuforward.org/prep-hub/strivers-79-sheet) |
 
-The snapshot has 1,442 sheet entries, including repeat appearances and 42 theory lessons. Striver 180 and 79 list 179 and 68 entries respectively in this snapshot. The 560 distinct programming guides include examples in Python 3, C++ and Java. All 75 Blind 75 guides include interactive dry runs. Some guides teach one approach, others compare several. Code examples are independent, and may rely on the judge's classes or on a custom function signature. They have not all been submitted to online judges.
+The snapshot has 1,442 sheet entries, including repeat appearances and 42 theory lessons. Striver 180 and 79 list 179 and 68 entries respectively in this snapshot. The 560 distinct programming guides include 1,399 approaches with examples in Python 3, C++ and Java. All 75 Blind 75 guides include interactive dry runs. Some guides teach one approach, others compare several. Code examples are independent, and may rely on the judge's classes or on a custom function signature. C++ examples assume a GNU-compatible C++17 judge with the standard competitive programming header. They have not all been submitted to online judges.
 
 ## Using the site
 
@@ -19,7 +21,7 @@ The snapshot has 1,442 sheet entries, including repeat appearances and 42 theory
 
 ## Development
 
-Use Node.js 22 or newer. Run `npm ci`, then `npm test` and `npm run dev`. The local preview binds to loopback, uses memory storage and forgets accounts on restart. To test local admin functionality, set `TEST_SETUP` to a random value of at least 32 characters before starting the preview. Its local-only administrator address is `admin@example.test`.
+Use Node.js 22 or newer. Run `npm ci`, then `npm test` and `npm run dev`. Optional checks with Python 3.11 or newer are `python tests/blind75.py` for the Blind 75 examples and `python tests/compare.py` to compare inversion and articulation-point algorithms on small inputs. The local preview binds to loopback, uses memory storage and forgets accounts on restart. To test local admin functionality, set `TEST_SETUP` to a random value of at least 32 characters before starting the preview. Its local-only administrator address is `admin@example.test`.
 
 Static files live in `public/`. Each sheet row in `catalog.json` has a stable `uid` for admin changes and a `key` for progress. A practice row loads `problems/<solution or key>.json`. Keep these identifiers stable when extending the catalog. To update explanations, code, dry runs or sheet membership, edit the corresponding JSON files and run the tests.
 

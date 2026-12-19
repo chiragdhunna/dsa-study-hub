@@ -32,7 +32,7 @@ test('Each practice entry has three languages and a video, and each Blind 75 gui
     }
   }
   assert.equal(seen.size,560);
-  assert.equal(methods,1397);
+  assert.equal(methods,1399);
 });
 const random=()=>randomBytes(24).toString('hex');
 function fixture(){
