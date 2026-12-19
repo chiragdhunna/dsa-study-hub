@@ -1,0 +1,47 @@
+# Study Hub
+
+A DSA practice site by **Chirag Dhunna**. Search by problem, topic or LeetCode number. Pick a language, walk through an example, and check off the problems you solve.
+
+| Collection | Included sheets |
+| --- | --- |
+| NeetCode | [Blind 75](https://neetcode.io/practice/practice/blind75), [NeetCode 150](https://neetcode.io/practice/practice/neetcode150), [NeetCode 250](https://neetcode.io/practice/practice/neetcode250) |
+| Striver | [180](https://takeuforward.org/prep-hub/strivers-180-master-dsa-patterns), [A2Z](https://takeuforward.org/prep-hub/strivers-a2z-dsa-sheet), [150](https://takeuforward.org/prep-hub/strivers-150-master-patterns-in-dsa), [75](https://takeuforward.org/prep-hub/strivers-75-sheet), [79](https://takeuforward.org/prep-hub/strivers-79-sheet) |
+
+The snapshot has 1,442 sheet entries, including repeat appearances and 42 theory lessons. Striver 180 and 79 list 179 and 68 entries respectively in this snapshot. The 560 distinct programming guides include examples in Python 3, C++ and Java. All 75 Blind 75 guides include interactive dry runs. Some guides teach one approach, others compare several. Code examples are independent, and may rely on the judge's classes or on a custom function signature. They have not all been submitted to online judges.
+
+## Using the site
+
+- Free links is enabled by default. It keeps known LeetCode Premium exercises in the list with access to the local study material. External platforms control access to their own pages.
+- A play icon opens YouTube. Related lessons stand in where a dedicated video was unavailable. Some Striver exercises use an article or a related LeetCode variant.
+- Guests keep solved and saved entries in this browser. Accounts save them across devices. Repeated questions share a progress key. Mark completion manually. There is no connection to a LeetCode account.
+- Register with a username and password. Save these in a password manager. There is no email recovery. Guest progress is separate.
+- Networking, Cloud, AI, ML and SQL are placeholders.
+
+## Development
+
+Use Node.js 22 or newer. Run `npm ci`, then `npm test` and `npm run dev`. The local preview binds to loopback, uses memory storage and forgets accounts on restart. To test local admin functionality, set `TEST_SETUP` to a random value of at least 32 characters before starting the preview. Its local-only administrator address is `admin@example.test`.
+
+Static files live in `public/`. Each sheet row in `catalog.json` has a stable `uid` for admin changes and a `key` for progress. A practice row loads `problems/<solution or key>.json`. Keep these identifiers stable when extending the catalog. To update explanations, code, dry runs or sheet membership, edit the corresponding JSON files and run the tests.
+
+## Production
+
+This project uses Vercel's static hosting and a Node function at `/api/study`. Connect a private Vercel Blob store to production. Configure these server environment variables in the project settings. Never commit their values.
+
+| Name | Purpose |
+| --- | --- |
+| `BLOB_READ_WRITE_TOKEN` | Access to the private account and catalog storage |
+| `SESSION_KEY` | Persistent random secret for account lookup and session verification. Changing it makes existing accounts inaccessible. |
+| `ADMIN_EMAIL` | Reserved administrator email |
+| `ADMIN_SETUP_CODE` | Random code of at least 32 characters for initial activation |
+
+Under **Sign in → Admin setup**, enter the reserved address and setup code, then pick a password. Subsequent sign-ins use the reserved address and password. Open a question and choose **Edit entry** to change a title, topic, level, practice link, video link or public study note for that sheet. **Restore original entry** removes the override. Other browsers may take a minute to see updates.
+
+The server stores account names, password hashes, session digests and progress in private storage. Student progress is scoped to the signed-in user. Sessions expire after 30 days. Rate limiting is per function instance. Use this personal project within [Hobby limits](https://vercel.com/docs/plans/hobby) and [Blob quotas](https://vercel.com/docs/vercel-blob/usage-and-pricing). If storage is unavailable, guest tracking still works while the static site is accessible.
+
+## Credits
+
+This is an independent study project. LeetCode, NeetCode and takeUforward retain their respective names and materials. Sheet and video links credit the creators. The Blind 75 walkthroughs and additional practice examples were written for this guide.
+
+- Selected code examples and explanations were adapted from [neetcode-gh/leetcode](https://github.com/neetcode-gh/leetcode/tree/458175e3e750e29a405ab1e82bdbb12cc25594d3), copyright 2022 neetcode-gh, under the [MIT license](licenses/neetcode-MIT.txt).
+- Entries marked `source: doocs` adapt [Doocs LeetCode solutions](https://github.com/doocs/leetcode/tree/3a58f9be78c0a1513a3396c937e6a1a666548891). These adaptations are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). See the [license text](licenses/doocs-CC-BY-SA-4.0.txt).
+- Changes include formatting, shortened explanations, interface adjustments, imports and additional examples. Each adapted guide links to its upstream article. The site includes the notices in [credits.json](public/credits.json).

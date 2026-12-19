@@ -1,0 +1,22 @@
+{
+  "name": "dsa-study-hub",
+  "version": "1.0.0",
+  "description": "Chirag Dhunna's DSA study sheets with code, walkthroughs and personal progress.",
+  "scripts": {
+    "test": "node --test tests/study.test.js",
+    "dev": "node tests/local.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chiragdhunna/dsa-study-hub.git"
+  },
+  "keywords": [],
+  "author": "Chirag Dhunna",
+  "license": "UNLICENSED",
+  "type": "module",
+  "homepage": "https://github.com/chiragdhunna/dsa-study-hub#readme",
+  "dependencies": {
+    "@vercel/blob": "3.0.0",
+    "bcryptjs": "3.0.3"
+  }
+}
