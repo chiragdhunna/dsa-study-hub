@@ -43,6 +43,10 @@ Use Firebase Authentication on the Spark plan with billing disabled. Enable the 
 
 This project uses Vercel's static hosting and a Node function at `/api/study`. Connect a private Vercel Blob store to production. Configure these server environment variables in the project settings. Never commit their values.
 
+Vercel deploys directly from GitHub. This deployment needs no GitHub Actions secrets. Firebase sends its [web configuration](https://firebase.google.com/docs/projects/api-keys) to the browser for Google sign-in. Only the four public fields listed below belong in that configuration. Keep service account files, passwords, tokens and local environment files outside the public directory.
+
+With [Gitleaks](https://github.com/gitleaks/gitleaks) installed, run `gitleaks git --staged --redact` before committing. The repository rules extend the standard detectors with checks for local credential files, deployment keys and the admin address. If a credential ever reaches GitHub, revoke or rotate it at its provider and check the history for other copies.
+
 | Name | Purpose |
 | --- | --- |
 | `BLOB_READ_WRITE_TOKEN` | Access to the private account and catalog storage |

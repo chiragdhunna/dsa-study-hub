@@ -1,0 +1,34 @@
+title = "Study Hub credential checks"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "study-private-file"
+description = "Local authentication or deployment file"
+path = '''(?i)(^|/)(\.env[^/]*|\.vercel/.*|\.firebase/.*|\.secrets/.*|\.runtimeconfig\.json|\.npmrc|_?\.?netrc|id_rsa|id_ed25519|(?:credentials|secrets|application_default_credentials|client_secret[^/]*|[^/]*(?:service[-_]?account|firebase-adminsdk)[^/]*)\.json|[^/]+\.(?:key|pem|p12|pfx|jks))$'''
+
+[[rules]]
+id = "study-server-secret"
+description = "Literal production secret in configuration or source"
+regex = '''(?i)(?:^|[\s,{])["']?(?:SESSION_KEY|ADMIN_SETUP_CODE|BLOB_READ_WRITE_TOKEN|VERCEL_(?:OIDC_)?TOKEN|FIREBASE_WEB_CONFIG|password|passwd)["']?\s*[:=]\s*["']([^"'\r\n]+)["']'''
+secretGroup = 1
+
+[[rules]]
+id = "study-environment-export"
+description = "Deployment variable with an unquoted value"
+regex = '''(?im)^[ \t]*(?:export[ \t]+)?(?:SESSION_KEY|ADMIN_SETUP_CODE|BLOB_READ_WRITE_TOKEN|VERCEL_(?:OIDC_)?TOKEN|FIREBASE_WEB_CONFIG)[ \t]*=[ \t]*([a-z0-9_+./=-]{12,})'''
+secretGroup = 1
+
+[[rules]]
+id = "study-owner-email"
+description = "Hardcoded admin address"
+regex = '''(?i)\bADMIN_EMAIL\b["']?\s*[:=]\s*["']?([a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,})'''
+secretGroup = 1
+[[rules.allowlists]]
+regexes = ['''(?i)@example\.test$''']
+
+[[rules]]
+id = "study-provider-key"
+description = "Google web key or Vercel Blob token"
+regex = '''(?:AIza[a-zA-Z0-9_-]{35}|vercel_blob_rw_[a-zA-Z0-9_-]{16,})'''
