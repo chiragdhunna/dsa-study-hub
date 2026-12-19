@@ -174,3 +174,18 @@
  .cost{gap:7px}
  #langs button{padding:6px 12px}
 }
+
+.walk .transport{border-bottom:1px solid #dae4e6;background:#fff;padding:10px 16px}
+.story{padding-bottom:15px}
+.walk .scrub{min-height:0;padding:0;border:0}
+.walk .vslot.hot b,.walk .vbox.changed{transition:background-color .16s}
+.vstrip .vslot b{max-width:255px;overflow-wrap:anywhere;white-space:normal;height:auto;min-height:36px}
+.vbody .vgrid b{height:auto;min-height:32px;white-space:normal;overflow-wrap:anywhere;max-width:225px}
+#workarea .walk{scroll-margin-top:78px}
+@media(max-width:580px){.walk .transport{padding:9px 11px}.story{padding-bottom:13px}}
+@media(prefers-reduced-motion:reduce){.walk *{transition:none!important}}
+
+.walk .walktop select.speed{appearance:auto;background:#244c48;color:white;border-color:#658983;padding:0 4px;font-size:.82rem;width:66px;min-height:30px;height:30px;cursor:pointer}
+.pyline.litline{background:#325b4d;box-shadow:0 0 0 3px #325b4d;border-radius:2px}
+@media(max-width:435px){.walktop h3{font-size:.9rem}.walktop{gap:6px}.runid{font-size:.75rem}.walktop h3 svg{display:none}.walk .walktop select.speed{width:58px;padding:0 3px;font-size:.75rem}}
+@media(max-width:355px){.walktop h3{font-size:.8rem}.walktop{padding-inline:6px}.runid{font-size:.71rem}}

@@ -10,6 +10,8 @@ test('Every approach renders a start, multiple steps and the computed output',()
   for(const file of readdirSync(path)){
     const problem=JSON.parse(readFileSync(new URL(file,path),'utf8'));
     assert.ok(problem.goal?.length>=10,file);
+    const runs=new Set(problem.methods.map(m=>JSON.stringify(m.demo.events)));
+    assert.equal(runs.size,problem.methods.length,'Repeated sequence in '+file);
     for(const method of problem.methods){
       const d=method.demo;
       const label=file+' '+method.label;

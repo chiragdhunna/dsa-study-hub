@@ -74,7 +74,7 @@ function picture(v,env){
   return '<path d="M'+u.x+' '+u.y+'L'+endX+' '+endY+'" stroke="#88a7a6" stroke-width="2"/>'+arrow+(c==null?'':'<text class="weight" x="'+((u.x+z.x)/2)+'" y="'+((u.y+z.y)/2+4)+'">'+esc(c)+'</text>')
  }).join('');
  const nodes=places.map(p=>{
-  const hit=Object.entries(env).some(([k,x])=>v.tree?x?.tree?.[0]===p.value&&k!=='root':['node','u','v','cur','curr','src','dest','nei','neighbor'].includes(k)&&x===p.value);
+  const hit=Object.entries(env).some(([k,x])=>v.tree?x?.tree?.[0]===p.value:['node','u','v','cur','curr','src','dest','nei','neighbor','a','b'].includes(k)&&x===p.value);
   const seen=(env.seen?.set||env.visited?.set||[]).includes(p.value);
   return '<g transform="translate('+p.x+' '+p.y+')" class="'+(hit?'active':seen?'seen':'')+'"><circle r="17"/><text y="5">'+esc(p.value)+'</text></g>'
  }).join('');
@@ -104,7 +104,8 @@ function graphic(v,env,old,name,main=false){
 }
 const meaning={i:'index',j:'index',idx:'index',l:'left',r:'right',mid:'middle',lo:'lower bound',hi:'upper bound',n:'size',res:'result',ans:'answer',cur:'current',prev:'previous',dist:'distance',cnt:'count',freq:'counts',dp:'saved answers',q:'queue',st:'stack',memo:'saved answers',seen:'seen so far',visited:'visited',need:'needed',carry:'carry'};
 function box(name,v,env,old,main,changed){
- const label=meaning[name];
+ const coords=own(env,'c')&&own(env,'r');
+ const label=coords&&name==='r'?'row':coords&&name==='c'?'column':name==='q'&&!v?.queue?'':name==='st'&&!Array.isArray(v)?'':meaning[name];
  return '<div class="vbox '+(changed?'changed':'')+'"><div class="vlabel">'+esc(name)+(label?' <span>· '+esc(label)+'</span>':'')+'</div><div class="vbody">'+graphic(v,env,old,name,main)+'</div></div>'
 }
 export function stage(demo,step){
@@ -118,11 +119,11 @@ export function stage(demo,step){
  for(const [key,v] of inputs){
   const has=own(env,key);
   const mutated=has&&typeof v==='object'&&v!==null&&Array.isArray(v)&&Array.isArray(env[key])&&!same(env[key],v);
-  if(!last||inputs.length<=2)board+=box(key,mutated?env[key]:v,env,prev[key],true,mutated);
+  if(!last||inputs.length<=2)board+=box(key,mutated?env[key]:v,env,v?.chain?v:prev[key],true,mutated);
  }
  if(last)return '<div class="scene result"><div class="eyebrow">Example output</div>'+graphic(demo.output,{},undefined,demo.pattern?'pattern':'output',true)+'</div>';
  for(const [key,v] of Object.entries(env)){
-  if(own(demo.input,key)&&(same(v,demo.input[key])||(Array.isArray(v)&&Array.isArray(demo.input[key]))))continue;
+  if(own(demo.input,key)&&(same(v,demo.input[key])||demo.input[key]?.graph&&Array.isArray(v)||(Array.isArray(v)&&Array.isArray(demo.input[key]))))continue;
   const diff=!same(prev[key],v);
   const item=box(key,v,env,prev[key],focus,diff);
   (diff?changed:rest).push(item)
@@ -137,8 +138,14 @@ export function player(node,method,start=0){
  const demo=method.demo,frames=demo.events,limit=frames.length+1;
  const lines=method.python.split('\n');
  let step=start, timer=null;
- node.innerHTML='<section class="walk" aria-label="Interactive dry run"><div class="walktop"><h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="m10 8 6 4-6 4z" fill="currentColor"/></svg>Dry run</h3><span class="runid"></span><button class="vreset" title="Start over" aria-label="Restart walkthrough">↺</button></div><div class="liveboard"></div><div class="story"><div aria-live="polite"><b class="what"></b><p class="reason"></p></div><div class="operation"></div></div><div class="transport"><button class="btn backstep" aria-label="Previous step">←</button><button class="btn playstep">▶ Play</button><input aria-label="Walkthrough step" type="range" class="scrub" min="0" max="'+limit+'"><button class="btn dark nextstep">Next →</button></div></section>';
+ node.innerHTML='<section class="walk" aria-label="Interactive dry run"><div class="walktop"><h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="m10 8 6 4-6 4z" fill="currentColor"/></svg>Dry run</h3><span class="runid"></span><select class="speed" aria-label="Playback speed" title="Playback speed"><option value="5400">0.5×</option><option value="2700" selected>1×</option><option value="1800">1.5×</option><option value="1350">2×</option></select><button class="vreset"  title="Start over" aria-label="Restart walkthrough">↺</button></div><div class="liveboard"></div><div class="story"><div aria-live="polite"><b class="what"></b><p class="reason"></p></div><div class="operation"></div></div><div class="transport"><button class="btn backstep" aria-label="Previous step">←</button><button class="btn playstep">▶ Play</button><input aria-label="Walkthrough step" type="range" class="scrub" min="0" max="'+limit+'"><button class="btn dark nextstep">Next →</button></div></section>';
  const get=s=>node.querySelector('.'+s);
+ get('walktop').after(get('transport'));
+ try{const saved=localStorage.getItem('study-speed');if(['5400','2700','1800','1350'].includes(saved))get('speed').value=saved}catch{}
+ get('speed').onchange=()=>{
+  try{localStorage.setItem('study-speed',get('speed').value)}catch{}
+  if(timer){stop();get('playstep').click()}
+ };
  function stop(){clearInterval(timer);timer=null;get('playstep').textContent='▶ Play'}
  function draw(num){
   step=Math.max(0,Math.min(num,limit));
@@ -146,15 +153,22 @@ export function player(node,method,start=0){
   const line=end?demo.line:f?.[0];
   get('runid').textContent='Step '+(step+1)+' of '+(limit+1);
   get('liveboard').innerHTML=stage(demo,step);
+  for(const track of node.querySelectorAll('.vbody')){
+   const hot=track.querySelector('.hot,.delta');
+   if(hot&&track.scrollWidth>track.clientWidth)track.scrollLeft+=hot.getBoundingClientRect().left-track.getBoundingClientRect().left-track.clientWidth/2+hot.clientWidth/2;
+  }
   get('what').textContent=end?'Read the answer':step?f[2]:'Start with the input';
   get('reason').textContent=end?demo.end:step?f[3]:method.begin||'The example stays the same as you change approaches. Follow the highlighted values one step at a time.';
   const gap=f&&prev&&f[6]>prev[6]+1;
-  get('operation').innerHTML=(gap?'<small>Selected checkpoint · repeated steps skipped</small>':'')+(line&&lines[line-1]?'<div class="refline"><span>Python · '+line+'</span><code>'+esc(lines[line-1].trim())+'</code></div>':'');
+  get('operation').innerHTML=(gap?'<small>Selected checkpoint · intermediate steps skipped</small>':'')+(line&&lines[line-1]?'<div class="refline"><span>Python · '+line+'</span><code>'+esc(lines[line-1].trim())+'</code></div>':'');
+  node.dataset.currentLine=String(line||0);
+  node.dispatchEvent(new CustomEvent('traceframe',{bubbles:true}));
   get('scrub').value=step;
   get('scrub').style.setProperty('--fill',step*100/limit+'%');
   get('scrub').setAttribute('aria-valuetext','Step '+(step+1)+' of '+(limit+1));
   get('backstep').disabled=step===0;
   get('nextstep').textContent=end?'Replay':'Next →';
+  if(timer && step<limit && !node.closest('dialog')?.open)stop();
   if(end)stop();
  }
  function move(n){stop();draw(n)}
@@ -166,7 +180,7 @@ export function player(node,method,start=0){
   if(timer){stop();return}
   draw(step===limit?0:step);
   get('playstep').textContent='Ⅱ Pause';
-  timer=setInterval(()=>{if(!node.isConnected||document.hidden){stop();return} draw(step+1)},2700)
+  timer=setInterval(()=>{if(!node.isConnected||document.hidden||!node.closest('dialog')?.open){stop();return} draw(step+1)},Number(get('speed').value))
  };
  draw(step);
  return {stop,advance:n=>move(step+n)}

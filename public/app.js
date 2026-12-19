@@ -132,11 +132,19 @@ function highlight(code){
  }return s+esc(code.slice(start))
 }
 let playing=null,selected=0;
+function lightLine(){
+ const n=$('#demoview')?.dataset.currentLine;
+ $('#codepane .pyline.litline')?.classList.remove('litline');
+ if(lang==='python'&&n&&/^\d+$/.test(n))$('#codepane [data-pyline="'+n+'"]')?.classList.add('litline')
+}
+$study.addEventListener('traceframe',lightLine);
 function paintCode(){
  const m=solution.methods[selected];
  $('#langs').innerHTML=Object.entries(languages).map(([key,title])=>'<button class="'+(lang===key?'active':'')+'" data-lang="'+key+'">'+title+'</button>').join('');
  $('#codepane .codehead span').textContent=languages[lang];
- $('#codepane pre code').innerHTML=highlight(m[lang])
+ const holder=$('#codepane pre code');
+ holder.innerHTML=lang==='python'?m.python.split('\n').map((line,i)=>'<span class="pyline" data-pyline="'+(i+1)+'">'+highlight(line)+'</span>').join('\n'):highlight(m[lang]);
+ lightLine()
 }
 function selectMethod(i,scroll=true){
  playing?.stop();
@@ -157,7 +165,7 @@ function selectMethod(i,scroll=true){
  (extra[2]?'<p>'+esc(extra[2])+'</p>':'')+'</div>'+
  (solution.steps&&m.flag==='*'?'<details class="handrun"><summary>Another look · illustrated example</summary>'+(solution.example?'<p class="example">'+esc(solution.example)+'</p>':'')+'<section class="run"><div class="line"><h3>Walk through it</h3><span id="stepCount" class="small"></span></div><div class="diagram" id="diagram"></div><p id="caption" aria-live="polite"></p><div class="line"><button class="btn" id="back">Back</button><div class="steps"></div><button class="btn dark" id="forward">Next</button></div></section></details>':'')+
  (solution.tip?'<p class="tip"><b>Watch out</b> &nbsp;'+esc(solution.tip)+'</p>':'')+
- '<section id="codepane" class="method" data-index="'+i+'"><div class="line"><h3>Solution code</h3><div id="langs" class="tabset"></div></div><p class="small">The walkthrough follows Python 3. Other implementations may use different names or operations.</p><div class="code"><div class="codehead"><span></span><button class="btn" data-copy="'+i+'">Copy code</button></div><pre><code></code></pre></div></section>'+
+ '<section id="codepane" class="method" data-index="'+i+'"><div class="line"><h3>Solution code</h3><div id="langs" class="tabset"></div></div><p class="small">The walkthrough highlights the current Python line. C++ and Java can use different names or operations.</p><div class="code"><div class="codehead"><span></span><button class="btn" data-copy="'+i+'">Copy code</button></div><pre><code></code></pre></div></section>'+
  (higher?'<button class="nextmethod" data-method="'+(i+1)+'"><span class="eyebrow">Next approach →</span><strong>'+esc(higher.label)+'</strong></button>':'');
  playing=player($('#demoview'),m);
  if($('#diagram'))displayStep(0);
@@ -200,7 +208,7 @@ function methodAdvice(m){
  if(/hash|dictionary|counter|\bset\b|lookup/.test(title))return ['Reading the lookup table','A set remembers whether a value is present. A dictionary associates each key with extra information, such as a count or a position. The key is what the algorithm can look up directly.','Pay attention to whether the current item is included at the time of the lookup. That order can change the answer.'];
  if(/bitwise|bits?|xor/.test(title))return ['Read the bits from the right','The rightmost bit represents 1. Each place to its left is worth twice as much. AND keeps shared ones, OR keeps either one, and XOR keeps positions that differ.','Compare one bit position at a time. A shift changes which position is being examined.'];
  const first=m.demo.events[0],last=m.demo.events.at(-1);
- return ['Check your understanding','Start with the example and predict the first change. '+first[3]+' Advance the diagram to check your prediction.', 'Near the end, look for “'+last[2]+'”. '+last[3]+' Compare the result with the requested output, including whether it asks for a position, a count or the values themselves.'];
+ return ['Check your understanding','Before you press Play, predict the first change. '+first[3], m.demo.end];
 }
 
 function renderGuide(q,m,title,intro,foot,idx){
