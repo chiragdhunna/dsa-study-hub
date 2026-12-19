@@ -41,7 +41,7 @@
 .walktop h3{display:flex;align-items:center;gap:8px;font-size:1.02rem}
 .walktop svg{color:#c5f691}
 .runid{margin-left:auto;font:600 .87rem var(--mono);color:#daf8d3}
-.vreset{border:1px solid #618581;border-radius:8px;font-size:1.2rem;width:32px;height:30px;line-height:1}
+.vreset{border:1px solid #7b9b97;border-radius:8px;font-size:1.2rem;width:38px;height:38px;line-height:1}
 .vreset:hover{background:#315955;color:white}
 .scene{min-height:195px;padding:17px 18px;display:flex;flex-direction:column;align-items:stretch;justify-content:center;background-color:#f4f8fa;background-image:radial-gradient(#dbe6eb 1px,transparent 1px);background-size:17px 17px;overflow:hidden}
 .viztitle{text-align:center;text-transform:uppercase;font-size:.695rem;letter-spacing:.14em;font-weight:740;color:#536d78;margin-bottom:8px}
@@ -51,10 +51,10 @@
 .vbox.changed,.pair.changed,.set b.changed{border-color:#e8b255;background:#fff8e8}
 .vlabel{font:650 .81rem var(--mono);color:#29685d;margin:0 auto 6px}
 .vlabel span{font:500 .76rem 'Segoe UI',system-ui,sans-serif;color:#627278}
-.vbody{justify-content:safe center;overflow-x:auto;flex-direction:column;align-items:safe center;gap:5px;max-width:100%;scrollbar-width:thin}
-.vstrip{justify-content:safe center;gap:5px;padding:1px 0;max-width:100%;flex-shrink:0;min-width:max-content}
+.vbody{justify-content:safe center;overflow-x:auto;flex-direction:column;align-items:flex-start;gap:5px;max-width:100%;scrollbar-width:thin}
+.vstrip{justify-content:safe center;gap:5px;padding:1px 0;flex-shrink:0;min-width:max-content}
 .vslot{display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0}
-.vslot small{font:500 .75rem var(--mono);color:#73828b}
+.vslot small{font:500 .75rem var(--mono);color:#546873}
 .vslot b,.vgrid b,.vstack b,.set b,.mathval,.calls b{display:grid;place-items:center;padding:3px 8px;color:#244456;background:#eff4f8;border:1px solid #dbe6ec;border-radius:9px;min-width:40px;height:40px;font:600 1.02rem var(--mono);white-space:nowrap}
 .vslot em{font:600 .75rem var(--mono);min-height:14px;color:#2956ba;white-space:pre}
 .vslot.interval b{background:#eaf2fe}
@@ -102,8 +102,8 @@
 .refline span{color:#41696a;font:600 .78rem var(--mono);white-space:nowrap}
 .refline code{color:#173c45;font:500 .88rem/1.4 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
 .transport{padding:14px 18px 17px;gap:9px}
-.scrub{flex:1;min-width:48px;appearance:none;margin:0 6px;height:6px;border-radius:9px;background:linear-gradient(90deg,#20846c var(--fill),#dde8e5 var(--fill));cursor:pointer;accent-color:var(--green)}
-.scrub::-webkit-slider-thumb{appearance:none;width:17px;height:17px;border-radius:50%;background:#146555;border:2px solid #fff;box-shadow:0 0 0 1px #146555}
+.scrub{flex:1;min-width:48px;appearance:none;margin:0 6px;height:40px;border-radius:9px;background:linear-gradient(90deg,#20846c var(--fill),#dde8e5 var(--fill)) center / 100% 6px no-repeat;cursor:pointer;accent-color:var(--green)}
+.scrub::-webkit-slider-thumb{appearance:none;width:19px;height:19px;border-radius:50%;background:#146555;border:2px solid #fff;box-shadow:0 0 0 1px #146555}
 .playstep{min-width:84px}
 .nextstep{min-width:91px}
 .how{margin:24px 0 20px}
@@ -185,7 +185,108 @@
 @media(max-width:580px){.walk .transport{padding:9px 11px}.story{padding-bottom:13px}}
 @media(prefers-reduced-motion:reduce){.walk *{transition:none!important}}
 
-.walk .walktop select.speed{appearance:auto;background:#244c48;color:white;border-color:#658983;padding:0 4px;font-size:.82rem;width:66px;min-height:30px;height:30px;cursor:pointer}
+.walk .walktop select.speed{appearance:none;
+ background:#244c48 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' width='14' height='14'%3E%3Cpath d='M3 5l4 4 4-4' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 5px center;
+ color:white;border-color:#658983;padding:0 20px 0 7px;font-size:.9rem;width:70px;min-height:38px;cursor:pointer}
 .pyline.litline{background:#325b4d;box-shadow:0 0 0 3px #325b4d;border-radius:2px}
-@media(max-width:435px){.walktop h3{font-size:.9rem}.walktop{gap:6px}.runid{font-size:.75rem}.walktop h3 svg{display:none}.walk .walktop select.speed{width:58px;padding:0 3px;font-size:.75rem}}
+@media(max-width:435px){.walktop h3{font-size:.9rem}.walktop{gap:6px}.runid{font-size:.75rem}.walktop h3 svg{display:none}.walk .walktop select.speed{width:65px;padding-left:6px;font-size:.87rem}}
 @media(max-width:355px){.walktop h3{font-size:.8rem}.walktop{padding-inline:6px}.runid{font-size:.71rem}}
+
+/* Keep wide diagrams and code independently scrollable. */
+.vbody>*{margin-inline:auto}
+.vbody{overscroll-behavior-x:contain;padding-bottom:3px}
+.vbody:focus-visible{outline-offset:0;border-radius:4px}
+.result .vbody{width:100%}
+.vbody .graph{max-width:none;flex-shrink:0}
+.vbody .vstack b,.vbody .calls b{height:auto;white-space:normal;max-width:100%}
+.vbody .vgrid b{flex-shrink:0}
+.vbody .calls,.vbody .pairs,.vbody .set,.vbody .arcnote{max-width:100%}
+.vbox:has(>.vbody[tabindex])::after,.scene.result:has(>.vbody[tabindex])::after{
+ content:"↔ Scroll sideways";
+ display:block;
+ color:#436563;
+ font-size:.77rem;
+ font-weight:600;
+ margin-top:3px;
+}
+.codehead{gap:7px;flex-wrap:wrap}
+.codehead span{margin-right:auto}
+.codehead .btn{min-height:36px}
+#wrapCode[aria-pressed=true]{background:#cceee3;color:#143936;border-color:#cceee3}
+.code.wrapped pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.code pre{overscroll-behavior-x:contain}
+.scrub::-moz-range-thumb{height:16px;width:16px;border-radius:50%;background:var(--green);border:2px solid white;box-shadow:0 0 0 1px var(--green)}
+.scrub::-moz-range-track{background:transparent}
+.walktop{flex-wrap:wrap}
+.runid{white-space:nowrap}
+.transport .btn,.readbar .icon,.resources .btn,#langs button{min-height:40px}
+.readbar .icon{min-width:40px}
+.readbar .flex{flex-shrink:0}
+#exit{min-width:0}
+#exit span{overflow:hidden;text-overflow:ellipsis}
+#workarea h2,.context,.cost,.run .line,.steps,.paper>.line{overflow-wrap:anywhere}
+.run .line,.steps,.paper>.line{flex-wrap:wrap}
+.run .steps{justify-content:center;gap:0}
+.run .stepdot{display:grid;place-items:center;width:26px;height:32px;background:transparent}
+.stepdot:after{content:'';width:10px;height:10px;border-radius:20px;background:#9ab3af}
+.stepdot.on:after{width:20px;background:var(--green)}
+.handrun .diagram{grid-template-columns:minmax(0,1fr)}
+.handrun .cell{height:auto;min-height:34px;max-width:100%}
+@media(max-width:860px){
+ #methodChoice{font-size:1rem;min-height:44px}
+ .copyanchor,#seekcode{min-height:32px}
+ .readbar .flex{gap:7px}
+ .readbar .btn{min-height:40px}
+ .readbar>div{min-height:56px;height:auto;padding-block:6px}
+ .reading{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+ #codepane,#workarea{scroll-margin-top:68px}
+ .methods{padding-bottom:13px}
+ .readbar .btn span{max-width:160px}
+ .run{padding:13px}
+ .run .line{gap:6px}
+ .cells{gap:4px;font-size:.87rem}
+ .cell{min-width:25px;padding:0 5px}
+ .code pre{font-size:.9rem}
+ .code .btn{min-height:40px}
+}
+@media(max-width:580px){
+ .walk .transport{gap:6px;padding:8px}
+ .transport .backstep{min-width:38px}
+ .transport .playstep{min-width:68px}
+ .transport .nextstep{min-width:72px}
+ .walktop{padding:8px 10px}
+ .walk .scrub{width:0;min-width:36px}
+ .codehead{gap:5px}
+ .code .btn{font-size:.81rem;padding-inline:9px}
+ .story .operation code{font-size:.85rem}
+ .run .steps{order:3;flex-basis:100%}
+ .handrun .run{padding:12px 9px}
+ .handrun .btn{min-height:42px}
+ .readbar>div{gap:4px}
+ .readbar #exit{padding-inline:9px;gap:5px}
+ .readbar .flex{gap:4px}
+ .resources .btn,.transport .btn,#langs button{min-height:42px}
+ .paper>.line .btn{min-height:42px}
+}
+@media(max-width:370px){
+ .walktop{gap:4px;padding-inline:6px}
+ .walk .transport{gap:4px;padding:6px}
+ .walk .scrub{margin-inline:2px}
+ .readbar:has([data-edit]) #exit span{display:none}
+ .readbar:has([data-edit]) #exit{min-width:38px}
+ .runid{font-size:.72rem}
+ .about,.paper{padding-inline:12px}
+ .methods{padding-inline:12px}
+ .context .tag{padding:3px 5px}
+ .code{padding:10px}
+ .paper>.line .btn{padding-inline:8px}
+}
+@media(max-height:485px) and (orientation:landscape){
+ .readbar>div{min-height:48px;height:auto;padding-block:4px}
+ .sidenotes{top:60px;max-height:none;position:static}
+ .reading{align-items:stretch}
+ .sidenotes .methods{position:sticky;top:56px;max-height:calc(100dvh - 64px);overflow:auto}
+ #study{scroll-padding-top:4px}
+ .walktop{padding-block:5px}
+ .walk .transport{padding-block:5px}
+}

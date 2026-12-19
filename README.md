@@ -21,6 +21,9 @@ Each problem JSON includes a goal. Each method has its own demo with input, even
 
 ## Using the site
 
+- On phones, choose a creator and use the sheet dropdown beside it. Open **Filters** for topic, level, progress and free links.
+- Scroll sideways inside a wide diagram to see more values. With the diagram focused, the arrow keys pan it. Select **Wrap** above the code to fit long lines to the screen. This preference is saved on the device.
+
 - Free links is enabled by default. It keeps known LeetCode Premium exercises in the list with access to the local study material. External platforms control access to their own pages.
 - A play icon opens YouTube. Related lessons stand in where a dedicated video was unavailable. Some Striver exercises use an article or a related LeetCode variant.
 - Guests keep solved and saved entries in this browser. Accounts save them across devices. Repeated questions share a progress key. Mark completion manually. There is no connection to a LeetCode account.
@@ -33,9 +36,13 @@ Use Node.js 22 or newer. Run `npm ci`, then `npm test` and `npm run dev`. Option
 
 Run `npm run build` to bundle the Firebase browser client, which loads only when the Google option is available. A local preview with no Firebase configuration uses password login alone. The diagram tests render every checkpoint. The Google tests use a local test signer.
 
+For optional screen-size checks, run `npm install --no-save --package-lock=false playwright-core`, `npx playwright-core install chromium firefox webkit` and `node tests/layout.mjs`. Pass one browser name to check just that engine. These checks run against a temporary local preview without any production credentials.
+
 Static files live in `public/`. Each sheet row in `catalog.json` has a stable `uid` for admin changes and a `key` for progress. A practice row loads `problems/<solution or key>.json`. Keep these identifiers stable when extending the catalog. To update explanations, code, dry runs or sheet membership, edit the corresponding JSON files and run the tests.
 
 ## Google sign-in
+
+Restrict the web key in Google Cloud to the Identity Toolkit API and Token Service API. Allow HTTPS website referrers only for the production hostname and the project's Firebase auth domain. The latter hosts the Google sign-in popup. If the production hostname changes, update the website restriction and Firebase Authentication's authorized domains together. Test the account chooser on the live origin and keep preview deployments outside the allowlist.
 
 Use Firebase Authentication on the Spark plan with billing disabled. Enable the Google provider and authorize the production hostname. Configure the public Firebase web client settings in the Vercel environment. The application uses in-memory Firebase persistence and exchanges a freshly signed, verified Google ID token for its own session cookie. The server validates the token signature, issuer, audience, timestamps and provider. The project stores the display name and a keyed account identifier, separate from password sign-in. It does not need a service account private key. Google manages the password for these profiles.
 

@@ -1,0 +1,88 @@
+// Optional browser checks. These use the in-memory preview, never production.
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {once} from 'node:events';
+import {readFileSync} from 'node:fs';
+import {chromium, firefox, webkit} from 'playwright-core';
+
+const sheets=JSON.parse(readFileSync(new URL('../public/catalog.json',import.meta.url)));
+const screens=[[320,568],[375,812],[390,844],[600,960],[740,412],[741,1024],
+  [768,1024],[844,390],[860,1180],[861,412],[1024,768],[1280,800],[1920,1080]];
+
+async function checkWidths(page,label){
+  for(const [width,height] of screens){
+    await page.setViewportSize({width,height});
+    const errors=await page.evaluate(()=>{
+      const root=document.querySelector('#panel[open],#study[open]')||document.documentElement;
+      const selectors='.row,.row .btn,.sectionhead,.filters,.cards,.mast,.readbar,.walk,.scene,.transport,.wrapped pre,.inner';
+      return [root,...root.querySelectorAll(selectors)]
+        .filter(el=>el.clientWidth && el.scrollWidth>el.clientWidth+2)
+        .map(el=>el.id||el.className||el.tagName);
+    });
+    assert.deepEqual(errors,[],label+' at '+width+'x'+height);
+  }
+}
+
+async function check(browser,url){
+  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
+  page.setDefaultTimeout(10000);
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(url);
+  await page.waitForSelector('.row');
+  for(const sheet of sheets){
+    await page.evaluate(id=>{location.hash=id},sheet.id);
+    await page.waitForSelector('[data-done^="'+sheet.id+'-"]');
+    assert.equal(await page.locator('.row').count(),sheet.rows.length);
+    await checkWidths(page,sheet.id);
+  }
+  await page.setViewportSize({width:320,height:640});
+  await page.locator('.cards .tabset button').first().tap();
+  await page.waitForSelector('[data-done^=neetcode250]');
+  await page.selectOption('#sheetChoice','blind75');
+  await page.waitForSelector('[data-done^=blind75]');
+  await page.tap('#filterToggle');
+  await page.selectOption('#status','unsolved');
+  assert.equal(await page.textContent('#filterToggle span'),'1');
+  await page.fill('#query','two sum');
+  await page.tap('.qtitle [data-read=blind75-2]');
+  await page.waitForSelector('.walk');
+  await page.selectOption('#methodChoice','3');
+  await page.tap('.nextstep');
+  assert.match(await page.textContent('.runid'),/^Step 2 /);
+  await page.tap('#seekcode');
+  await page.tap('#wrapCode');
+  for(const language of ['java','cpp','python']){
+    await page.tap('[data-lang='+language+']');
+    await checkWidths(page,language);
+  }
+  await page.evaluate(()=>{location.hash='neetcode250/simplify-path?method=1'});
+  await page.waitForSelector('#studytitle:text("Simplify Path")');
+  await page.setViewportSize({width:320,height:640});
+  await page.waitForSelector('.vbody[tabindex]');
+  await page.setViewportSize({width:1024,height:768});
+  await page.waitForSelector('.vbody[tabindex]',{state:'detached'});
+  await page.tap('#exit');
+  await page.waitForSelector('#study[open]',{state:'detached'});
+  await page.tap('[data-account]');
+  await checkWidths(page,'account');
+  assert.deepEqual(errors,[]);
+}
+
+const server=spawn(process.execPath,['tests/local.mjs'],{
+  env:{...process.env,PORT:'0'},stdio:['ignore','pipe','inherit'],windowsHide:true
+});
+try{
+  const url=String((await once(server.stdout,'data'))[0]).trim();
+  assert.match(url,/^http:\/\/127\.0\.0\.1:\d+$/);
+  const engines=[chromium,firefox,webkit].filter(engine=>!process.argv[2]||process.argv[2]===engine.name());
+  assert.ok(engines.length,'Choose chromium, firefox or webkit');
+  for(const engine of engines){
+    const executablePath=process.env[engine.name().toUpperCase()+'_EXECUTABLE_PATH'];
+    const browser=await engine.launch({executablePath});
+    try{
+      await check(browser,url);
+      console.log(engine.name(),screens.length,'screen sizes passed');
+    }finally{await browser.close()}
+  }
+}finally{server.kill()}

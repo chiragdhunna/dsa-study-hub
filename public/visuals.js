@@ -121,7 +121,7 @@ export function stage(demo,step){
   const mutated=has&&typeof v==='object'&&v!==null&&Array.isArray(v)&&Array.isArray(env[key])&&!same(env[key],v);
   if(!last||inputs.length<=2)board+=box(key,mutated?env[key]:v,env,v?.chain?v:prev[key],true,mutated);
  }
- if(last)return '<div class="scene result"><div class="eyebrow">Example output</div>'+graphic(demo.output,{},undefined,demo.pattern?'pattern':'output',true)+'</div>';
+ if(last)return '<div class="scene result"><div class="eyebrow">Example output</div><div class="vbody">'+graphic(demo.output,{},undefined,demo.pattern?'pattern':'output',true)+'</div></div>';
  for(const [key,v] of Object.entries(env)){
   if(own(demo.input,key)&&(same(v,demo.input[key])||demo.input[key]?.graph&&Array.isArray(v)||(Array.isArray(v)&&Array.isArray(demo.input[key]))))continue;
   const diff=!same(prev[key],v);
@@ -147,16 +147,38 @@ export function player(node,method,start=0){
   if(timer){stop();get('playstep').click()}
  };
  function stop(){clearInterval(timer);timer=null;get('playstep').textContent='▶ Play'}
+ function fitDiagrams(){
+  for(const track of node.querySelectorAll('.vbody')){
+   if(track.scrollWidth<=track.clientWidth+1){
+    track.removeAttribute('tabindex');
+    track.removeAttribute('role');
+    track.removeAttribute('aria-label');
+    continue;
+   }
+   track.tabIndex=0;
+   track.setAttribute('role','region');
+   track.setAttribute('aria-label','Diagram · scroll sideways for more values');
+   const hot=track.querySelector('.hot,.delta');
+   if(hot)track.scrollLeft+=hot.getBoundingClientRect().left-track.getBoundingClientRect().left-track.clientWidth/2+hot.clientWidth/2;
+  }
+ }
+ // Overflow hints can change the player's height. Update them after layout.
+ let lastWidth=node.clientWidth, resizeFrame;
+ const resize=new ResizeObserver(([entry])=>{
+  if(lastWidth!==entry.contentRect.width){
+   lastWidth=entry.contentRect.width;
+   cancelAnimationFrame(resizeFrame);
+   resizeFrame=requestAnimationFrame(fitDiagrams);
+  }
+ });
+ resize.observe(node);
  function draw(num){
   step=Math.max(0,Math.min(num,limit));
   const end=step===limit, f=frames[step-1], prev=frames[step-2];
   const line=end?demo.line:f?.[0];
   get('runid').textContent='Step '+(step+1)+' of '+(limit+1);
   get('liveboard').innerHTML=stage(demo,step);
-  for(const track of node.querySelectorAll('.vbody')){
-   const hot=track.querySelector('.hot,.delta');
-   if(hot&&track.scrollWidth>track.clientWidth)track.scrollLeft+=hot.getBoundingClientRect().left-track.getBoundingClientRect().left-track.clientWidth/2+hot.clientWidth/2;
-  }
+  fitDiagrams();
   get('what').textContent=end?'Read the answer':step?f[2]:'Start with the input';
   get('reason').textContent=end?demo.end:step?f[3]:method.begin||'The example stays the same as you change approaches. Follow the highlighted values one step at a time.';
   const gap=f&&prev&&f[6]>prev[6]+1;
@@ -183,7 +205,7 @@ export function player(node,method,start=0){
   timer=setInterval(()=>{if(!node.isConnected||document.hidden||!node.closest('dialog')?.open){stop();return} draw(step+1)},Number(get('speed').value))
  };
  draw(step);
- return {stop,advance:n=>move(step+n)}
+ return {stop(){resize.disconnect();cancelAnimationFrame(resizeFrame);stop()},advance:n=>move(step+n)}
 }
 
 

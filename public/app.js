@@ -12,6 +12,7 @@ const languages={python:'Python 3',cpp:'C++',java:'Java'};
 let catalog=[],sheet,active=null,solution=null,step=0,lang='python',who=null,edits={},guest={},filters={},visible=[],last={NeetCode:'blind75',Striver:'s180'},folded=new Set(),pending=Promise.resolve(),runId=0;
 const safeRead=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))||f}catch{return f}};
 const persist=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+let wrapCode=safeRead('study-code-wrap',{})?.enabled===true;
 const guestKey='dsa-hub-guest-v1';
 guest=safeRead(guestKey,{});
 lang=safeRead('study-lang','python');if(!Object.hasOwn(languages,lang))lang='python';
@@ -45,7 +46,7 @@ async function session(){
  renderUser()
 }
 function renderUser(){
- $('#user').innerHTML='<button class="btn dark" data-account>'+ico.account+esc(who?.name?who.admin?'Admin':who.name.slice(0,12):'Sign in')+'</button>'
+ $('#user').innerHTML='<button class="btn dark" data-account>'+ico.account+'<span>'+esc(who?.name?who.admin?'Admin':who.name:'Sign in')+'</span></button>'
 }
 function status(uid,field,value){
  const q=find(uid);if(!q)return;
@@ -72,6 +73,9 @@ function changeSheet(id){
  if(location.hash==='#'+id){fresh();render();return}
  location.hash=id
 }
+function filterCount(){
+ return [filters.topic,filters.level,filters.status,!filters.free].filter(Boolean).length
+}
 function render(){
  const subject=subjects.find(x=>x.toLowerCase()===location.hash.slice(1))||'DSA';
  $('#subjects').innerHTML=subjects.map(x=>'<button class="'+(subject===x?'active':'')+'" data-subject="'+x+'">'+x+'</button>').join('');
@@ -82,20 +86,29 @@ function render(){
  }
  document.title=sheet.title+' · DSA Study Hub';
  const topics=topicList();
+ const sheets=catalog.filter(s=>s.creator===sheet.creator);
+ const creatorTabs=Object.keys(last).map(x=>'<button aria-pressed="'+(sheet.creator===x)+'" class="'+(sheet.creator===x?'active':'')+'" data-sheet="'+last[x]+'">'+x+'</button>').join('');
+ const choices=sheets.map(s=>'<button aria-pressed="'+(s.id===sheet.id)+'" class="'+(s.id===sheet.id?'active':'')+'" data-sheet="'+s.id+'">'+esc(s.title)+(s.title.endsWith(' '+s.rows.length)?'':' <small>('+s.rows.length+')</small>')+'</button>').join('');
+ const filterIcon=svg('<path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/>');
  const intro=sheet.id==='blind75'?'75 questions with a visual dry run for every approach.':sheet.id==='s180'?'179 questions in the current Striver 180 sheet.':sheet.id==='s79'?'68 entries in the current Striver 79 sheet.':sheet.rows.length+' entries across '+topics.length+' topics.';
  $('#app').innerHTML='<div class="hero"><div><div class="eyebrow">DSA &nbsp; / &nbsp; '+sheet.creator+'</div><h1>'+esc(sheet.title)+'</h1><p class="sub">'+intro+' Python, C++ and Java.</p></div><div id="summary"></div></div>'+
- '<div class="cards"><div class="tabset">'+Object.keys(last).map(x=>'<button class="'+(sheet.creator===x?'active':'')+'" data-sheet="'+last[x]+'">'+x+'</button>').join('')+'</div><div class="sheetChoices">'+catalog.filter(s=>s.creator===sheet.creator).map(s=>'<button class="'+(s.id===sheet.id?'active':'')+'" data-sheet="'+s.id+'">'+esc(s.title)+(s.title.endsWith(' '+s.rows.length)?'':' <small>('+s.rows.length+')</small>')+'</button>').join('')+'</div></div>'+
- '<div class="workspace"><aside><div class="eyebrow">Topics</div><div class="topics"></div></aside><section class="maincol"><div class="filters"><label class="search">'+ico.search+'<input placeholder="Search this sheet by name, topic or #" aria-label="Search" type="search" id="query" value="'+esc(filters.q)+'"></label><select id="mobileTopic" aria-label="Topic">'+pick([['','All topics'],...topics.map(t=>[t,t])],filters.topic)+'</select><select id="level" aria-label="Difficulty">'+pick([['','All levels'],...['Easy','Medium','Hard',...(sheet.creator==='Striver'?['Lesson']:[])].map(x=>[x,x])],filters.level)+'</select><select id="status" aria-label="Status">'+pick([['','All progress'],['solved','Solved'],['unsolved','Unsolved'],['saved','Saved']],filters.status)+'</select><label class="field"><input id="free" type="checkbox" '+(filters.free?'checked':'')+'>Free links</label></div><div class="info"></div><div id="list"></div></section></div>';
+ '<div class="cards"><div class="tabset">'+creatorTabs+'</div><div class="sheetChoices">'+choices+'</div>'+
+ '<select id="sheetChoice" aria-label="Practice sheet">'+pick(sheets.map(s=>[s.id,s.title]),sheet.id)+'</select></div>'+
+ '<div class="workspace"><aside><div class="eyebrow">Topics</div><div class="topics"></div></aside><section class="maincol"><div class="filters"><label class="search">'+ico.search+'<input placeholder="Search questions" aria-label="Search" type="search" id="query" value="'+esc(filters.q)+'"></label>'+
+ '<button id="filterToggle" class="btn" aria-controls="filterOptions" aria-expanded="'+!!filterCount()+'">'+filterIcon+'Filters<span></span></button>'+
+ '<div id="filterOptions"><select id="mobileTopic" aria-label="Topic">'+pick([['','All topics'],...topics.map(t=>[t,t])],filters.topic)+'</select><select id="level" aria-label="Difficulty">'+pick([['','All levels'],...['Easy','Medium','Hard',...(sheet.creator==='Striver'?['Lesson']:[])].map(x=>[x,x])],filters.level)+'</select><select id="status" aria-label="Status">'+pick([['','All progress'],['solved','Solved'],['unsolved','Unsolved'],['saved','Saved']],filters.status)+'</select><label class="field"><input id="free" type="checkbox" '+(filters.free?'checked':'')+'>Free links</label></div></div><div class="info"></div><div id="list"></div></section></div>';
+ $('#sheetChoice').onchange=e=>changeSheet(e.target.value);
+ $('#filterToggle').onclick=({currentTarget:b})=>b.setAttribute('aria-expanded',b.getAttribute('aria-expanded')!=='true');
  $('#query').oninput=e=>{filters.q=e.target.value;folded.clear();renderResults()};
  for(const [id,name] of [['mobileTopic','topic'],['status','status'],['level','level'],['free','free']])$('#'+id).onchange=e=>{filters[name]=name==='free'?e.target.checked:e.target.value;folded.clear();renderResults()};
  renderResults();
- const sel=$('.sheetChoices .active');if(sel)sel.parentElement.scrollLeft=sel.offsetLeft-sel.parentElement.offsetLeft-5
 }
 function renderResults(){
  const all=rows(),topics=topicList(),done=stateCount(all),amount=all.length;
  $('#summary').innerHTML='<div class="line"><strong>Sheet progress</strong><b>'+done+' / '+amount+'</b></div><div class="bar"><span style="width:'+(done*100/amount)+'%"></span></div><div class="line small"><span>'+Math.round(done*100/amount)+'% complete</span><span>'+all.filter(q=>check(q,'saved')).length+' saved</span><span>'+(who?.name?'Account progress':'Guest · this device')+'</span></div>';
  $('.topics').innerHTML=['',...topics].map((t,i)=>{let a=all.filter(q=>!t||q.topic===t);return '<button data-topic="'+i+'" class="'+(filters.topic===t?'active':'')+'">'+esc(t||'All topics')+'<small>'+stateCount(a)+'/'+a.length+'</small></button>'}).join('');
  $('#mobileTopic').value=filters.topic;
+ $('#filterToggle span').textContent=filterCount()||'';
  const text=filters.q.toLowerCase().trim().replace(/^#/,'');
  visible=all.filter(q=>(!filters.topic||filters.topic===q.topic)&&(!filters.level||filters.level===q.level)&&(!filters.status||(filters.status==='unsolved'?!check(q):check(q,filters.status)))&&(!text||(/^\d+$/.test(text)?q.number===Number(text):[q.name,q.pattern,q.topic,q.leetcode].join(' ').toLowerCase().includes(text))));
  $('.info').innerHTML='<span>'+visible.length+' of '+all.length+' entries '+(visible.length!==all.length?'<button data-clear>Clear filters</button>':'')+'</span>'+link(sheet.url,'Original sheet')+'<button data-info>How it works</button>';
@@ -110,7 +123,7 @@ function row(q){
  const showPaid=!filters.free&&q.premium&&lc(q);
  const href=showPaid?lc(q):practice(q);
  const external=href===lc(q);
- return '<div class="row"><input type="checkbox" data-done="'+code+'" aria-label="Completed '+esc(q.name)+'" '+(check(q)?'checked':'')+'><div class="qtitle">'+(q.number?'<small>#'+q.number+'</small>':'')+'<button data-read="'+code+'">'+esc(q.name)+'</button></div><span class="tag '+q.level+'">'+q.level+'</span>'+
+ return '<div class="row"><label class="complete"><input type="checkbox" data-done="'+code+'" aria-label="Completed '+esc(q.name)+'" '+(check(q)?'checked':'')+'></label><div class="qtitle">'+(q.number?'<small>#'+q.number+'</small>':'')+'<button data-read="'+code+'">'+esc(q.name)+'</button></div><span class="tag '+q.level+'">'+q.level+'</span>'+
  '<button class="icon bookmark '+(check(q,'saved')?'saved':'')+'" data-bookmark="'+code+'" aria-label="Bookmark '+esc(q.name)+'" aria-pressed="'+check(q,'saved')+'" title="Save for review">'+ico.bookmark+'</button>'+
  link(video(q),ico.video,'icon video','title="'+esc(q.videoURL?'Watch on YouTube':q.videoBy+' on YouTube')+'" aria-label="Watch video for '+esc(q.name)+'"')+
  (filters.free&&q.premium&&!q.url?'<span class="small center practice" title="Free solutions included">In guide</span>':link(href,showPaid?'Premium':external?(q.related?'Related':'LeetCode'):q.learn===href?'Article':'Practice','btn practice'))+
@@ -142,7 +155,10 @@ function paintCode(){
  const m=solution.methods[selected];
  $('#langs').innerHTML=Object.entries(languages).map(([key,title])=>'<button class="'+(lang===key?'active':'')+'" data-lang="'+key+'">'+title+'</button>').join('');
  $('#codepane .codehead span').textContent=languages[lang];
+ $('#wrapCode').setAttribute('aria-pressed',wrapCode);
+ $('#codepane .code').classList.toggle('wrapped',wrapCode);
  const holder=$('#codepane pre code');
+ holder.parentElement.scrollLeft=0;
  holder.innerHTML=lang==='python'?m.python.split('\n').map((line,i)=>'<span class="pyline" data-pyline="'+(i+1)+'">'+highlight(line)+'</span>').join('\n'):highlight(m[lang]);
  lightLine()
 }
@@ -165,7 +181,7 @@ function selectMethod(i,scroll=true){
  (extra[2]?'<p>'+esc(extra[2])+'</p>':'')+'</div>'+
  (solution.steps&&m.flag==='*'?'<details class="handrun"><summary>Another look · illustrated example</summary>'+(solution.example?'<p class="example">'+esc(solution.example)+'</p>':'')+'<section class="run"><div class="line"><h3>Walk through it</h3><span id="stepCount" class="small"></span></div><div class="diagram" id="diagram"></div><p id="caption" aria-live="polite"></p><div class="line"><button class="btn" id="back">Back</button><div class="steps"></div><button class="btn dark" id="forward">Next</button></div></section></details>':'')+
  (solution.tip?'<p class="tip"><b>Watch out</b> &nbsp;'+esc(solution.tip)+'</p>':'')+
- '<section id="codepane" class="method" data-index="'+i+'"><div class="line"><h3>Solution code</h3><div id="langs" class="tabset"></div></div><p class="small">The walkthrough highlights the current Python line. C++ and Java can use different names or operations.</p><div class="code"><div class="codehead"><span></span><button class="btn" data-copy="'+i+'">Copy code</button></div><pre><code></code></pre></div></section>'+
+ '<section id="codepane" class="method" data-index="'+i+'"><div class="line"><h3>Solution code</h3><div id="langs" class="tabset"></div></div><p class="small">The walkthrough highlights the current Python line. C++ and Java can use different names or operations.</p><div class="code"><div class="codehead"><span></span><button class="btn" id="wrapCode" aria-label="Wrap long lines">Wrap</button><button class="btn" data-copy="'+i+'">Copy code</button></div><pre><code></code></pre></div></section>'+
  (higher?'<button class="nextmethod" data-method="'+(i+1)+'"><span class="eyebrow">Next approach →</span><strong>'+esc(higher.label)+'</strong></button>':'');
  playing=player($('#demoview'),m);
  if($('#diagram'))displayStep(0);
@@ -234,7 +250,7 @@ function renderGuide(q,m,title,intro,foot,idx){
  $study.scrollTop=0;$('#exit').focus({preventScroll:true})
 }
 function pagebar(q){
- return '<div class="readbar"><div><button class="btn" id="exit">← <span>'+esc(sheet.title)+'</span></button><span class="crumb">'+esc(q.topic)+'</span><div class="flex">'+(who?.admin?'<button class="btn" data-edit>Edit entry</button>':'')+'<button class="icon '+(check(q,'saved')?'saved':'')+'" data-bookmark="'+q.uid+'" aria-label="Bookmark">'+ico.bookmark+'</button><button class="btn dark" id="mark">'+(check(q)?'Solved ✓':'Mark solved')+'</button></div></div></div>';
+ return '<div class="readbar"><div><button class="btn" id="exit" aria-label="Back to '+esc(sheet.title)+'">← <span>'+esc(sheet.title)+'</span></button><span class="crumb">'+esc(q.topic)+'</span><div class="flex">'+(who?.admin?'<button class="btn" data-edit>Edit entry</button>':'')+'<button class="icon '+(check(q,'saved')?'saved':'')+'" data-bookmark="'+q.uid+'" aria-label="Bookmark">'+ico.bookmark+'</button><button class="btn dark" id="mark">'+(check(q)?'Solved ✓':'Mark solved')+'</button></div></div></div>';
 }
 
 function openQuestion(id){
@@ -294,7 +310,7 @@ async function study(q){
 }
 async function copy(btn,i){
  try{await navigator.clipboard.writeText(solution.methods[i][lang]);btn.textContent='Copied'}
- catch{const r=document.createRange();r.selectNodeContents($('#codepane pre code'));const s=window.getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='Selected · copy now'}
+ catch{const r=document.createRange();r.selectNodeContents($('#codepane pre code'));const s=window.getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='Selected';notice('Code selected. Use your device’s Copy command.')}
  setTimeout(()=>btn.textContent='Copy code',1800)
 }
 
@@ -418,12 +434,17 @@ document.addEventListener('click',async e=>{
  if(d.sheet)changeSheet(d.sheet);
  if('topic'in d){filters.topic=topicList()[d.topic-1]||'';folded.clear();renderResults();window.scrollTo(0,0)}
  if('fold'in d){const t=topicList()[d.fold];if(folded.has(t))folded.delete(t);else folded.add(t);renderResults()}
- if('clear'in d){fresh();render()}
+ if('clear'in d){fresh();render();$('#query').focus({preventScroll:true})}
  if(d.read)openQuestion(d.read);
  if(d.bookmark){const q=find(d.bookmark);status(q.uid,'saved',!check(q,'saved'));if($study.open)b.classList.toggle('saved',check(q,'saved'))}
  if('step'in d)displayStep(+d.step);
  if('method'in d)selectMethod(+d.method);
  if(d.lang){lang=d.lang;persist('study-lang',lang);paintCode()}
+ if(b.id==='wrapCode'){
+  wrapCode=!wrapCode;persist('study-code-wrap',{enabled:wrapCode});
+  b.setAttribute('aria-pressed',wrapCode);
+  b.closest('.code').classList.toggle('wrapped',wrapCode);
+ }
  if('copy'in d)copy(b,+d.copy);
  if('account'in d)account();
  if('auth'in d)auth(d.auth);
@@ -447,7 +468,7 @@ for(const d of [$study,panel])d.addEventListener('click',e=>{
  const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d===panel?panel.close():closeStudy()
 });
 $study.oncancel=e=>{e.preventDefault();closeStudy()};
-$study.onkeydown=e=>{if(playing&&['ArrowRight','ArrowLeft'].includes(e.key)&&!e.target.closest('select,input,textarea')){const stride=e.key==='ArrowRight'?1:-1;if(e.target.closest('.handrun'))displayStep(step+stride);else playing.advance(stride);e.preventDefault()}};
+$study.onkeydown=e=>{if(playing&&['ArrowRight','ArrowLeft'].includes(e.key)&&!e.target.closest('select,input,textarea,.vbody,pre')){const stride=e.key==='ArrowRight'?1:-1;if(e.target.closest('.handrun'))displayStep(step+stride);else playing.advance(stride);e.preventDefault()}};
 panel.onclose=()=>{if(panel.contains($('#notice')))hideNote()};
 const readJSON=async url=>{const r=await fetch(url,{signal:AbortSignal.timeout(url.startsWith('/api/')?7000:30000)});if(!r.ok)throw Error('load');return r.json()};
 let credits;
