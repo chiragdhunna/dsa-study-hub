@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 388" width="1120" height="388" role="img" aria-labelledby="title description">
+  <title id="title">Study Hub by Chirag Dhunna</title>
+  <desc id="description">Data structures and algorithms. In the array 4, 1, 6, the last two values add up to the target of 7. Eight sheets, 560 coding guides, 1,399 approaches and 42 theory lessons.</desc>
+  <defs>
+    <linearGradient id="base" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#102f30"/><stop offset="1" stop-color="#0a2327"/></linearGradient>
+    <radialGradient id="light"><stop stop-color="#167a69" stop-opacity=".78"/><stop offset="1" stop-color="#16826d" stop-opacity="0"/></radialGradient>
+    <linearGradient id="mint" x2=".2" y2="1"><stop stop-color="#e3ffb5"/><stop offset="1" stop-color="#a7ef97"/></linearGradient>
+    <linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".4" stop-color="white"/></linearGradient>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#84e4c5" opacity=".33"/></pattern>
+    <mask id="mask"><rect width="640" height="276" fill="url(#fade)"/></mask>
+    <clipPath id="shape"><rect width="1120" height="388" rx="28"/></clipPath>
+  </defs>
+  <g clip-path="url(#shape)" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <rect width="100%" height="100%" fill="url(#base)"/>
+    <g transform="translate(480 0)">
+      <ellipse cx="402" cy="128" rx="374" ry="290" fill="url(#light)"/>
+      <rect width="640" height="276" fill="url(#dots)" mask="url(#mask)"/>
+      <g fill="none" stroke="#67cfb6" stroke-width="2" opacity=".38">
+        <path d="M130 42h93q16 0 16 16v7q0 16 16 16h36m255 39h15q16 0 16-16V86q0-16 16-16h82M76 182h90q14 0 14-14v-8q0-14 14-14h55m262 70h47q16 0 16-16v-2q0-16 16-16h74"/>
+        <path d="M198 236h40q12 0 12-12v-23m261-157h34q14 0 14-14v-50" stroke-dasharray="5 7"/>
+      </g>
+      <g fill="#84e7cf"><circle cx="130" cy="42" r="4" opacity=".55"/><circle cx="291" cy="81" r="4"/><circle cx="198" cy="236" r="4" opacity=".6"/><circle cx="577" cy="96" r="4"/><circle cx="511" cy="216" r="4"/><circle cx="180" cy="162" r="4"/></g>
+      <g font-family="ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" text-anchor="middle">
+        <path d="M375 105V76q0-16 16-16h76q16 0 16 16v29" fill="none" stroke="#bafe9b" stroke-width="3"/>
+        <rect x="363" y="32" width="132" height="44" rx="22" fill="#183c37" stroke="#75bd91" stroke-width="1.6"/>
+        <text x="429" y="61" font-size="21" font-weight="600" fill="#daffb3">1 + 6 = 7</text>
+        <g transform="translate(221 103)">
+          <rect y="9" width="92" height="89" rx="17" fill="#133633"/>
+          <rect width="92" height="89" rx="17" fill="#1c4e4b" stroke="#739f91" stroke-width="2"/>
+          <text x="46" y="61" font-size="48" font-weight="bold" fill="#c5ece0">4</text>
+          <text x="46" y="134" font-size="22" fill="#a6c7c1">0</text>
+        </g>
+        <g transform="translate(329 103)">
+          <rect y="9" width="92" height="89" rx="17" fill="#499671"/>
+          <rect width="92" height="89" rx="17" fill="url(#mint)" stroke="#edffd0" stroke-width="2"/>
+          <text x="46" y="61" font-size="48" font-weight="bold" fill="#123d33">1</text>
+          <text x="46" y="134" font-size="22" fill="#deffbe">1</text>
+        </g>
+        <g transform="translate(437 103)">
+          <rect y="9" width="92" height="89" rx="17" fill="#499671"/>
+          <rect width="92" height="89" rx="17" fill="url(#mint)" stroke="#edffd0" stroke-width="2"/>
+          <text x="46" y="61" font-size="48" font-weight="bold" fill="#123d33">6</text>
+          <text x="46" y="134" font-size="22" fill="#deffbe">2</text>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(60 46)">
+      <rect width="43" height="43" rx="12" fill="#20514a" stroke="#427269"/>
+      <path d="m16 14-7 8 7 7m11-15 7 8-7 7m-3-19-6 23" fill="none" stroke="#bbf59d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="59" y="29" font-size="19" fill="#9de5ca" letter-spacing="3" font-weight="700">CHIRAG DHUNNA</text>
+      <text x="-4" y="136" fill="#f7fff9" font-size="89" font-weight="bold" letter-spacing="-4">Study <tspan fill="#c6f99e">Hub</tspan></text>
+      <text x="0" y="185" font-size="28" fill="#c0dcd7" letter-spacing="-.55">Data structures &amp; algorithms</text>
+    </g>
+    <g transform="translate(0 276)">
+      <rect width="1120" height="112" fill="#153d3a"/>
+      <path d="M0 0H1120M280 25V87M560 25V87M840 25V87" stroke="#467066" stroke-width="1.5"/>
+      <g transform="translate(140 0)" text-anchor="middle"><text y="51" fill="#e2ffbf" font-size="35" font-weight="700">8</text><text y="83" font-size="21" fill="#c5e5df">Practice sheets</text></g>
+      <g transform="translate(420 0)" text-anchor="middle"><text y="51" fill="#e2ffbf" font-size="35" font-weight="700">560</text><text y="83" font-size="21" fill="#c5e5df">Coding guides</text></g>
+      <g transform="translate(700 0)" text-anchor="middle"><text y="51" fill="#e2ffbf" font-size="35" font-weight="700">1,399</text><text y="83" font-size="21" fill="#c5e5df">Approaches</text></g>
+      <g transform="translate(980 0)" text-anchor="middle"><text y="51" fill="#e2ffbf" font-size="35" font-weight="700">42</text><text y="83" font-size="21" fill="#c5e5df">Theory lessons</text></g>
+    </g>
+  </g>
+</svg>
