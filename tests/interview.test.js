@@ -58,3 +58,44 @@ test('Checks respect types, duplicates and explicit ordering and reject oversize
   for(const sql of ['delete from orders','select 1; select 2','WITH t AS (SELECT 1) DELETE FROM orders','select * from orders a cross join orders b'])
     assert.throws(()=>query(SQL,fixture(),sql));
 });
+
+import {problems} from '../public/interview/sql-course.js';
+import {labExamples} from '../public/interview/sql-examples.js';
+import {beginner} from '../public/interview/sql-starters.js';
+
+test('SQL sheets have direct destinations and complete visual walkthroughs',()=>{
+  assert.equal(problems.length,85);
+  assert.equal(new Set(problems.map(q=>q.key)).size,85);
+  assert.equal(new Set(problems.map(q=>q.url)).size,85);
+  assert.equal(problems.filter(q=>q.day<=12).length,50);
+  assert.equal(problems.filter(q=>q.source==='DataLemur' && q.company && q.level!=='Easy').length,30);
+  assert.deepEqual([...new Set(problems.map(q=>q.day))],Array.from({length:25},(_,i)=>i+1));
+  for(const q of problems){
+    assert.match(q.url,/^https:\/\/(leetcode\.com\/problems|datalemur\.com\/questions|www\.hackerrank\.com\/challenges|platform\.stratascratch\.com\/coding)\/[a-z0-9-]+\/?(problem)?$/);
+    assert.ok(q.schema.length&&q.schema.every(table=>q.sql.includes(table.split("(")[0])),q.key);
+    assert.ok(q.title&&q.goal&&q.pattern&&q.trap&&q.sql.endsWith(';'),q.key);
+  }
+  for(const frames of [...problems.map(q=>q.frames),...labExamples]){
+    assert.equal(frames.length,3);
+    for(const [description,[columns,...rows]] of frames){
+      assert.ok(description.length>20&&rows.length&&columns.length,description);
+      assert.ok(rows.every(row=>row.length===columns.length),description);
+    }
+  }
+});
+test('Each SQLite walkthrough ends on the actual sample answer',()=>{
+  assert.equal(labExamples.length,drills.length);
+  drills.forEach((q,i)=>{
+    const {columns,rows}=query(SQL,fixture(),q.solution);
+    assert.deepEqual(labExamples[i][2][1],[columns,...rows],q.topic);
+  });
+  for(let i=0;i<5;i++){
+    const {fixture,task}=beginner(i);
+    const {passed,expected}=check(SQL,fixture,task,task.solution);
+    assert.ok(passed);
+    assert.deepEqual([expected.columns,...expected.rows.map(row=>row.map(String))],problems[i].frames[2][1]);
+  }
+  const {fixture:products,task}=beginner(0);
+  assert.ok(!check(SQL,products,task,task.solution.replace('AND','OR')).passed);
+  assert.ok(!check(SQL,products,task,'SELECT 8 UNION ALL SELECT 10').passed);
+});

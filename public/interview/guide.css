@@ -101,3 +101,59 @@
  .ig-actions .btn.dark{flex:1}
  .ig details p,.ig summary{padding:12px}
 }
+
+/* SQL study sheets and row-by-row examples */
+.sq-home{max-width:1120px;margin:auto}
+.sq-phases{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;border-block:1px solid var(--border);padding:10px 0}
+.sq-phases a{font-size:.94rem;font-weight:670;padding:10px 14px;border-radius:9px}
+.sq-phases a:hover,.sq-phases [aria-current]{background:var(--mint);color:var(--green)}
+.sq-phases small,.sq-title small{display:block;font-weight:450;color:var(--soft);font-size:.83rem}
+.sq-start{margin:20px 0}
+.sq-start p{margin-top:4px}
+.sq-filters{margin:12px 0 16px}
+.sq-filters select,.sq-filters input{max-width:100%;min-width:0}
+.sq-group{border:1px solid var(--border);border-radius:12px;background:white;overflow:hidden;margin-top:14px}
+.sq-row{display:grid;grid-template-columns:24px 30px minmax(0,1fr) 90px 140px 40px;gap:12px;align-items:center;padding:11px 18px;border-top:1px solid var(--border)}
+.sq-row:hover{background:#f8fcfa}
+.sq-row .small{font-family:var(--mono)}
+.sq-title{font-weight:650;line-height:1.42}
+.sq-title:hover{text-decoration:underline;text-underline-offset:3px}
+.sq-title small{margin-top:3px}
+.sq-row .btn{font-size:.86rem}
+.sq-reader{max-width:920px;margin:auto}
+.sq-top{padding:20px 0}
+.sq-reader .ig-card h2{max-width:100%}
+.sq-answer .codehead{background:#102f2f;padding:12px 15px;gap:8px}
+.sq-answer pre{margin:0;overflow-wrap:anywhere}
+.sq-walk{background:#f6faf8;border:1px solid #dcebe4;border-radius:14px;margin-top:20px;padding:clamp(12px,2vw,22px)}
+.sq-path{display:flex;align-items:stretch;gap:6px;margin:15px 0}
+.sq-path button{flex:1;font-weight:630;border:1px solid var(--border);border-radius:8px;font-size:.87rem;background:white;padding:9px 5px}
+.sq-path button[aria-pressed=true]{color:white;background:#153934;border-color:#153934}
+.sq-scene .ig-table{background:white;border:1px solid var(--border);border-radius:10px;margin:14px 0}
+.sq-scene p{min-height:3.4em}
+.sq-scene td{color:#244138}
+.sq-scene tr:hover{background:var(--mint)}
+.sq-reader .ig-actions .btn,.sq-home .ig-actions .btn{white-space:normal}
+@media(max-width:830px){
+ .sq-phases{display:flex;flex-wrap:wrap}
+ .sq-phases a{font-size:.85rem;padding:7px 9px;flex:auto;text-align:center}
+ .sq-filters input{flex-basis:100%}
+ .sq-filters select{flex:1 1 130px}
+ .sq-row{grid-template-columns:20px 24px minmax(0,1fr) 40px;padding:10px 12px;gap:7px}
+ .sq-row .icon{grid-area:1/4}
+ .sq-row .tag{grid-area:2/1/3/4}
+ .sq-row .btn{grid-area:2/3/3/5;justify-self:end}
+ .sq-row .tag,.sq-row .btn{font-size:.8rem}
+ .sq-start{margin:12px 0}
+}
+@media(max-width:480px){
+ .sq-walk .ig-strip{gap:5px}
+ .sq-walk .btn{font-size:.82rem;padding:7px 8px}
+ .sq-path button{font-size:.8rem}
+ .sq-walk{margin-inline:-6px}
+ .sq-start p,.sq-title{font-size:.94rem}
+ .sq-home .sectionhead{font-size:.94rem;padding:12px}
+ .sq-home .ig-tools{gap:6px}
+ .sq-reader .ig-actions>div{flex-wrap:wrap}
+ .sq-top{padding:12px 0}
+}

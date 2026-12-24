@@ -140,7 +140,7 @@ export const drills = [
   topic,question,hint,solution,reason,ordered,session:Math.floor(index/4)
 }));
 
-export const sql = {name:'SQL',intro:'Write 24 queries in six short sessions. Use the same two tables to master one pattern at a time.',items:drills,
+export const sql = {name:'SQL',intro:'Start with SQL 50, follow the 30-day interview plan or try 24 SQLite exercises.',items:drills,
   sources:[
     ['SQLite · window functions','https://www.sqlite.org/windowfunctions.html'],
     ['LeetCode · SQL 50','https://leetcode.com/studyplan/top-sql-50/'],

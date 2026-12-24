@@ -83,6 +83,47 @@ async function check(browser,url){
   await page.tap('#ig-review');
   assert.equal(await page.locator('.ig-hit').count(),1);
   await page.tap('[data-subject="sql"]');
+  await page.waitForSelector('.sq-row');
+  assert.equal(await page.locator('.sq-row').count(),50);
+  await checkWidths(page,'SQL 50');
+  await page.setViewportSize({width:375,height:812});
+  await page.tap('.sq-start a');
+  await page.tap('.sq-next');
+  assert.match(await page.textContent('.sq-scene'),/AND requires/);
+  await page.tap('.sq-next');
+  assert.deepEqual(await page.locator('.sq-scene td').allTextContents(),['8','10']);
+  await page.tap('#ig-run');
+  await page.waitForSelector('#ig-result .ig-warn');
+  await page.fill('#ig-editor',await page.textContent('.sq-answer code'));
+  await page.tap('#ig-run');
+  await page.waitForSelector('#ig-result .ig-good');
+  await page.tap('#sq-save');
+  await checkWidths(page,'SQL walkthrough');
+  await page.tap('.sq-top a');
+  await page.selectOption('#sq-status','Review');
+  assert.equal(await page.locator('.sq-row').count(),1);
+  assert.ok(await page.isChecked('[data-sq-done="0"]'));
+  for(const [slug,size] of [['datalemur',30],['advanced',5],['concepts',9],['lab',24]]){
+    await page.tap('.sq-phases a[href="#sql/'+slug+'"]');
+    await page.waitForSelector('.sq-phases a[href="#sql/'+slug+'"][aria-current]');
+    assert.equal(await page.locator('.sq-row').count(),size);
+    await checkWidths(page,slug);
+    if(slug==='concepts'){
+      await page.tap('.sq-start a');
+      await page.waitForSelector('.ig-actions a[href="#dbms/3/sql"]');
+      await page.tap('a[href="#sql/concepts"]');
+      await page.waitForSelector('.sq-row');
+    }
+    if(slug==='datalemur'){
+      await page.fill('#sq-search','Snapchat');
+      assert.equal(await page.locator('.sq-row').count(),1);
+      await page.tap('.sq-title');
+      await page.tap('.sq-answer summary');
+      await checkWidths(page,'SQL long query');
+      await page.tap('.sq-top a');
+    }
+  }
+  await page.tap('.sq-title[href="#sql/1"]');
   await page.fill('#ig-editor', 'SELECT id, amount FROM orders');
   await page.tap('#ig-run');
   await page.waitForSelector('#ig-result .ig-warn');

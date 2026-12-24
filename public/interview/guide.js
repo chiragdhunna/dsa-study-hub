@@ -6,6 +6,7 @@ import {networking,os} from './systems.js';
 import {ai} from './ai.js';
 import {sql,sessions} from './sql.js';
 import {lab} from './lab.js';
+import {course,problems,concepts} from './sql-course.js';
 import {recaps} from './recap.js';
 
 export const guides={python,java,'spring-boot':spring,sql,dbms,'system-design':design,networking,os,aws,azure,ai};
@@ -23,6 +24,7 @@ const paths={
 };
 const all=Object.keys(guides);
 const tasks=all.flatMap(id=>guides[id].items.map((item,i)=>({id,i,item,key:id+'/'+(i+1)})));
+for(const q of problems)tasks.push({id:'sql',key:'sql/'+q.key,item:{topic:q.title,question:q.goal,pattern:q.pattern,company:q.company,source:q.source}});
 const stateKey='hub-interviews-v1';
 const num=i=>String(i+1).padStart(2,'0');
 
@@ -30,7 +32,7 @@ export function mount(root,tools){
   const {safeRead,persist,esc,notice}=tools;
   const saved=safeRead(stateKey,{});
   const marks=saved.marks??={};
-  const [route,part]=location.hash.slice(1).split('/');
+  const [route,part,origin]=location.hash.slice(1).split('/');
   const id=route==='ml'?'ai':route;
   const guide=Object.hasOwn(guides,id)?guides[id]:null;
   const index=guide?.items[Number(part)-1]?Number(part)-1:route==='ml'?15:0;
@@ -44,10 +46,13 @@ export function mount(root,tools){
     <div class="bar"><span style="width:${100*n/total}%"></span></div>
     <div class="line small"><span>${Math.round(100*n/total)}% complete</span><span>Saved in this browser</span></div></div>`;
   const link=(t)=>`<a class="ig-hit" href="#${t.key}"><strong>${guides[t.id].name} · ${esc(t.item.topic)}</strong><span>${esc(t.item.question)}</span></a>`;
+  if(isSQL && !sql.items[Number(part)-1]){
+    return course(root,part,tools,{saved,marks,save,progress,dbms});
+  }
   if(!guide){
     document.title='Interview prep · Study Hub';
     const last=tasks.find(t=>t.key===saved.last);
-    const review=tasks.filter(t=>marks[t.key]==='review');
+    const review=tasks.filter(t=>marks[t.key]==='review'||saved.bookmarks?.[t.key]);
     root.innerHTML=`<div class="ig">
       <div class="hero"><div><div class="eyebrow">Study hub &nbsp; / &nbsp; 11 subjects</div><h1>Interview prep</h1>
       <p class="sub">Start with six core questions per subject. Say each answer aloud, then try the follow-up.</p></div>
@@ -60,7 +65,7 @@ export function mount(root,tools){
         <div class="ig-path"><select id="ig-role" aria-label="Choose interview focus">${Object.keys(paths).map(r=>`<option>${r}</option>`).join('')}</select><nav id="ig-route" aria-label="Suggested study order"></nav></div>
         <div class="ig-grid">${groups.map(([category,...ids])=>`<section><h2>${category}</h2>${ids.map(s=>{
           const g=guides[s];
-          return `<a class="ig-subject" href="#${s}"><div><h3>${g.name}</h3><p>${g.intro}</p></div><span>${count(s)} / ${g.items.length} &nbsp; →</span></a>`;
+          return `<a class="ig-subject" href="#${s}"><div><h3>${g.name}</h3><p>${g.intro}</p></div><span>${count(s)} / ${tasks.filter(t=>t.id===s).length} &nbsp; →</span></a>`;
         }).join('')}</section>`).join('')}</div>
         <details class="ig-ref"><summary>How to revise when time is short</summary>
           <p><b>30 minutes left</b> · Pick the two subjects closest to the job description. Spend one minute per core prompt, then use the remaining time on missed follow-ups and one project story.</p>
@@ -95,11 +100,16 @@ export function mount(root,tools){
   const item=items[index];
   const recap=recaps[id];
   const label=i=>isSQL?('Session '+(1+items[i].session)+' · '+sessions[items[i].session]):i<6?'Core six':'Go deeper';
-  const linkTo=i=>'#'+id+'/'+(i+1);
+  const inPlan=id==='dbms'&&origin==='sql'&&concepts.flat().includes(index+1);
+  const linkTo=i=>'#'+id+'/'+(i+1)+(inPlan?'/sql':'');
+  const sequence=inPlan?concepts.flat().map(n=>n-1):items.map((_,i)=>i);
+  const position=sequence.indexOf(index);
   document.title=item.topic+' · '+name+' · Study Hub';
   saved.last=key;save();
   root.innerHTML=`<div class="ig">
-    <div class="hero"><div><a class="eyebrow" href="#interview">← All subjects</a><h1>${isSQL?'SQL practice lab':name}</h1><p class="sub">${intro}</p></div>
+    <div class="hero"><div><a class="eyebrow" href="#interview">← All subjects</a>
+    ${isSQL||id==='dbms'?'<a class="eyebrow" href="#sql/'+(isSQL?'lab':'concepts')+'"> &nbsp; / &nbsp; SQL sheet</a>':''}
+    <h1>${isSQL?'SQL practice lab':name}</h1><p class="sub">${isSQL?'Practice on customers and orders. Your drafts stay in this browser.':intro}</p></div>
     <div id="ig-meter"></div></div>
     <div class="ig-layout">
       <nav class="ig-list" aria-label="${name} questions">${items.map((q,i)=>`
@@ -127,8 +137,8 @@ export function mount(root,tools){
               <details class="ig-follow"><summary>Follow-up &nbsp;·&nbsp; ${esc(item.follow)}</summary><p>${esc(item.explanation)}</p></details>
             </div>`}
           <div class="ig-actions"><button class="btn" id="ig-again">↻ Review again</button><button class="btn" id="ig-known">${isSQL?'Solved':'I know this'} ✓</button>
-            <div>${index?`<a class="btn" href="${linkTo(index-1)}" aria-label="Previous question">←</a>`:''}
-            ${index+1<items.length?`<a class="btn dark" href="${linkTo(index+1)}">Next →</a>`:'<a class="btn dark" href="#interview">All subjects →</a>'}</div>
+            <div>${position?`<a class="btn" href="${linkTo(sequence[position-1])}" aria-label="Previous question">←</a>`:''}
+            ${position+1<sequence.length?`<a class="btn dark" href="${linkTo(sequence[position+1])}">Next →</a>`:inPlan?'<a class="btn dark" href="#sql/concepts">SQL sheet</a>':'<a class="btn dark" href="#interview">All subjects →</a>'}</div>
           </div>
         </article>
         ${!isSQL&&index===5?'<p class="ig-stop">Core six complete? If you can answer the follow-ups, <a href="#interview">switch subjects</a> or continue for deeper questions.</p>':''}
@@ -140,7 +150,7 @@ export function mount(root,tools){
   const nav=$('.ig-list'),here=$('.ig-list [aria-current]');
   nav.scrollTop=here.offsetTop-nav.clientHeight/2;
   function refresh(){
-    $('#ig-meter').innerHTML=progress(isSQL?'Queries solved':'Questions mastered',count(id),items.length);
+    $('#ig-meter').innerHTML=progress(isSQL?'Queries solved':'Questions mastered',items.filter((_,i)=>marks[id+'/'+(i+1)]==='known').length,items.length);
     here.querySelector('b').textContent=badge(key);
     $('#ig-again').setAttribute('aria-pressed',marks[key]==='review');
     $('#ig-known').setAttribute('aria-pressed',marks[key]==='known');

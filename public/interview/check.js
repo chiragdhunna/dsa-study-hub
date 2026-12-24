@@ -6,6 +6,8 @@ export function query(SQL, schema, source) {
   const db=new SQL.Database();
   let stmt;
   try {
+    // Support the MySQL spelling used in the introductory text-length lesson.
+    db.create_function('CHAR_LENGTH', value=>value==null?null:Array.from(String(value)).length);
     db.run(schema);
     db.run('PRAGMA query_only = ON');
     stmt=db.prepare(sql);

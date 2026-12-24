@@ -116,7 +116,9 @@ The examples illustrate specific inputs. Some solutions depend on judge-provided
 
 Open **Interview prep** in the header or visit `#interview`. The ten theory sections cover Python, Java, Spring Boot, DBMS, system design, computer networks, operating systems, AWS, Azure and AI/ML. Each starts with six core questions and a one-minute review. Use quiz mode to hide answers and **Review again** to collect missed questions. The suggested paths are study recommendations. Each subject links to its sources.
 
-The **SQL lab** at `#sql` has 24 exercises in six sessions. It runs SQLite in an isolated browser worker using [sql.js](https://github.com/sql-js/sql.js) ([MIT](licenses/sql.js-MIT.txt)). Write a single SELECT or WITH query and compare the result against two datasets. The checker ignores aliases and compares row order only when the prompt requests it. Exercises and queries stay in the browser. Quiz settings, interview progress and SQL drafts use this browser’s local storage, separate from DSA account sync.
+Open **SQL** at `#sql` for the 30-day study plan. Days 1-12 cover LeetCode SQL 50, days 13-20 cover 30 DataLemur problems, and days 21-25 cover five advanced exercises from StrataScratch, HackerRank and LeetCode. Days 26-30 link to nine DBMS lessons. Open a question title for a three-step example, table names, edge cases and solution code. The platform button opens the original exercise. One advanced LeetCode link requires Premium. The first five questions include an in-browser editor. Start at `#sql/lc-1757`.
+
+The **SQLite lab** at `#sql/lab` keeps 24 exercises in six sessions, with their original `#sql/1` through `#sql/24` links. It runs SQLite in an isolated browser worker using [sql.js](https://github.com/sql-js/sql.js) ([MIT](licenses/sql.js-MIT.txt)). Write a single SELECT or WITH query and compare the result against two datasets. The checker ignores aliases and compares row order only when the prompt requests it. Exercises and queries stay in the browser. Quiz settings, interview progress and SQL drafts use this browser’s local storage, separate from DSA account sync.
 
 ---
 

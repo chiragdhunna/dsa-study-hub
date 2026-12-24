@@ -7,7 +7,7 @@ const escapeHTML=esc;
 const svg=(path,size=18)=>'<svg viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
 const ico={bookmark:svg('<path d="M5 3h14v18l-7-4-7 4z"/>'),video:svg('<rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/>',20),close:svg('<path d="m6 6 12 12M6 18 18 6"/>'),search:svg('<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>'),account:svg('<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 5 0 0 1 16 0v2"/>'),code:svg('<path d="m6 7-5 5 5 5m12-10 5 5-5 5M14 4l-4 16"/>')};
 const $study=$('#study'),panel=$('#panel');
-const subjects={DSA:'DSA',interview:'Interview prep',sql:'SQL lab',ai:'AI & ML'};
+const subjects={DSA:'DSA',interview:'Interview prep',sql:'SQL',ai:'AI & ML'};
 const prepRoutes=['interview','python','java','spring-boot','sql','aws','azure','system-design','networking','os','dbms','ai','cloud','ml'];
 let closeGuide,renderVersion=0;
 const languages={python:'Python 3',cpp:'C++',java:'Java'};
@@ -88,7 +88,7 @@ function render(){
  if(subject!=='DSA'){
   $('#app').innerHTML='<p class="loading">Opening interview prep…</p>';
   import('./interview/guide.js').then(({mount})=>{
-   if(version===renderVersion)closeGuide=mount($('#app'),{esc,notice,safeRead,persist});
+   if(version===renderVersion)closeGuide=mount($('#app'),{esc,notice,safeRead,persist,bookmark:ico.bookmark});
   }).catch(error=>{
    console.error(error);
    if(version===renderVersion)$('#app').innerHTML='<p class="empty">Could not load the guide. <a class="link" href="/">Return to DSA</a></p>';
