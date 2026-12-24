@@ -28,3 +28,4 @@ coverage/
 local-state/
 
 /public/google.js
+/public/interview/sql-asm.js

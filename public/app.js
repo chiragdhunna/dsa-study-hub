@@ -7,7 +7,9 @@ const escapeHTML=esc;
 const svg=(path,size=18)=>'<svg viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
 const ico={bookmark:svg('<path d="M5 3h14v18l-7-4-7 4z"/>'),video:svg('<rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/>',20),close:svg('<path d="m6 6 12 12M6 18 18 6"/>'),search:svg('<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>'),account:svg('<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 5 0 0 1 16 0v2"/>'),code:svg('<path d="m6 7-5 5 5 5m12-10 5 5-5 5M14 4l-4 16"/>')};
 const $study=$('#study'),panel=$('#panel');
-const subjects=['DSA','Networking','Cloud','AI','ML','SQL'];
+const subjects={DSA:'DSA',interview:'Interview prep',sql:'SQL lab',ai:'AI & ML'};
+const prepRoutes=['interview','python','java','spring-boot','sql','aws','azure','system-design','networking','os','dbms','ai','cloud','ml'];
+let closeGuide,renderVersion=0;
 const languages={python:'Python 3',cpp:'C++',java:'Java'};
 let catalog=[],sheet,active=null,solution=null,step=0,lang='python',who=null,edits={},guest={},filters={},visible=[],last={NeetCode:'blind75',Striver:'s180'},folded=new Set(),pending=Promise.resolve(),runId=0;
 const safeRead=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))||f}catch{return f}};
@@ -77,12 +79,21 @@ function filterCount(){
  return [filters.topic,filters.level,filters.status,!filters.free].filter(Boolean).length
 }
 function render(){
- const subject=subjects.find(x=>x.toLowerCase()===location.hash.slice(1))||'DSA';
- $('#subjects').innerHTML=subjects.map(x=>'<button class="'+(subject===x?'active':'')+'" data-subject="'+x+'">'+x+'</button>').join('');
+ closeGuide?.();closeGuide=null;
+ const version=++renderVersion;
+ const id=location.hash.slice(1).split(/[/?]/)[0];
+ const subject=prepRoutes.includes(id)?(id==='sql'?'sql':['ml','ai'].includes(id)?'ai':'interview'):'DSA';
+ $('#subjects').innerHTML=Object.entries(subjects).map(([key,name])=>'<button class="'+(subject===key?'active':'')+'" aria-pressed="'+(subject===key)+'" data-subject="'+key+'">'+name+'</button>').join('');
  renderUser();
  if(subject!=='DSA'){
-  document.title=subject+' · Study Hub';
-  $('#app').innerHTML='<div class="future"><div class="eyebrow">Coming soon</div><h1>'+subject+'</h1><p class="muted">This section is planned. DSA is available now.</p><a class="btn dark" href="#'+sheet.id+'">Explore DSA sheets</a></div>';return
+  $('#app').innerHTML='<p class="loading">Opening interview prep…</p>';
+  import('./interview/guide.js').then(({mount})=>{
+   if(version===renderVersion)closeGuide=mount($('#app'),{esc,notice,safeRead,persist});
+  }).catch(error=>{
+   console.error(error);
+   if(version===renderVersion)$('#app').innerHTML='<p class="empty">Could not load the guide. <a class="link" href="/">Return to DSA</a></p>';
+  });
+  return
  }
  document.title=sheet.title+' · DSA Study Hub';
  const topics=topicList();
@@ -418,7 +429,7 @@ function route(){
  const current=catalog.find(x=>x.id===id)||sheet||catalog[0];
  const changed=sheet?.id!==current.id;
  if(changed){sheet=current;fresh();last[sheet.creator]=sheet.id}
- if(changed||!$('#list')||subjects.slice(1).some(s=>s.toLowerCase()===id)){render();window.scrollTo(0,0)}
+ if(changed||!$('#list')||prepRoutes.includes(id)){render();window.scrollTo(0,0)}
  if(key&&$('#list')){
   const q=rows().find(r=>r.key===key&&(!entry||entry===r.uid));
   if(q){study(q);return}

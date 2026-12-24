@@ -28,7 +28,7 @@ const server = http.createServer(async (req,res)=>{
       return;
     }
     const file = url.pathname==='/'?'/index.html':url.pathname;
-    if (!/^\/(?:problems\/)?[a-z0-9-]+\.(?:html|css|js|json|svg)$/.test(file)) throw Error('missing');
+    if (!/^\/(?:(?:problems|interview)\/)?[a-z0-9-]+\.(?:html|css|js|json|svg)$/.test(file)) throw Error('missing');
     const content = await readFile(new URL('../public'+file,import.meta.url));
     res.writeHead(200, {'Content-Type':mime[extname(file)]+'; charset=utf-8'}).end(content);
   } catch {res.writeHead(404).end()}

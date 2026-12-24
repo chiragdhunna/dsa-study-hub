@@ -112,8 +112,11 @@ The examples illustrate specific inputs. Some solutions depend on judge-provided
 
 </details>
 
-**Available now** · Data structures and algorithms<br>
-**Planned** · Networking, Cloud, AI, ML and SQL
+## Interview prep
+
+Open **Interview prep** in the header or visit `#interview`. The ten theory sections cover Python, Java, Spring Boot, DBMS, system design, computer networks, operating systems, AWS, Azure and AI/ML. Each starts with six core questions and a one-minute review. Use quiz mode to hide answers and **Review again** to collect missed questions. The suggested paths are study recommendations. Each subject links to its sources.
+
+The **SQL lab** at `#sql` has 24 exercises in six sessions. It runs SQLite in an isolated browser worker using [sql.js](https://github.com/sql-js/sql.js) ([MIT](licenses/sql.js-MIT.txt)). Write a single SELECT or WITH query and compare the result against two datasets. The checker ignores aliases and compares row order only when the prompt requests it. Exercises and queries stay in the browser. Quiz settings, interview progress and SQL drafts use this browser’s local storage, separate from DSA account sync.
 
 ---
 
@@ -129,15 +132,15 @@ npm test
 npm run dev
 ```
 
-Open [127.0.0.1:3000](http://127.0.0.1:3000). The preview binds to this computer and stores accounts in memory. Restarting it clears local accounts. Guest progress stays in the browser. Google sign-in is hidden in the local preview.
+Open [127.0.0.1:3000](http://127.0.0.1:3000). The preview binds to this computer and stores accounts in memory. Restarting it clears local accounts. Guest progress stays in the browser. The preview prepares SQLite and skips the Firebase bundle because Google sign-in is hidden locally.
 
 <details>
 <summary><strong>Build and test the project</strong></summary>
 
 | Command | What it checks |
 | --- | --- |
-| `npm run build` | Bundles the Firebase browser client. The site loads it when Google sign-in is available. |
-| `npm test` | Checks catalog coverage, dry-run rendering, progress isolation, Google sign-in with a local signer and admin access. |
+| `npm run build` | Bundles the Firebase browser client and prepares the self-hosted SQLite engine for the SQL lab. |
+| `npm test` | Checks interview content, SQL exercises, catalog coverage, dry-run rendering, progress isolation, Google sign-in with a local signer and admin access. |
 | `python tests/blind75.py` | Runs the Blind 75 examples with Python 3.11 or newer. |
 | `python tests/compare.py` | Compares the inversion and articulation-point algorithms on small inputs. |
 

@@ -66,6 +66,35 @@ async function check(browser,url){
   await page.waitForSelector('#study[open]',{state:'detached'});
   await page.tap('[data-account]');
   await checkWidths(page,'account');
+  await page.keyboard.press('Escape');
+  await page.tap('[data-subject="interview"]');
+  await page.waitForSelector('.ig-grid');
+  assert.equal(await page.locator('.ig-subject').count(),11);
+  await checkWidths(page,'interview prep');
+  await page.fill('#ig-find','hallucinations');
+  await page.tap('.ig-hit[href="#ai/6"]');
+  await page.tap('.ig-recap > summary');
+  assert.equal(await page.locator('.ig-recap dt').count(),6);
+  await checkWidths(page,'interview recap');
+  await page.tap('#ig-recall');
+  await page.tap('#ig-show');
+  await page.tap('#ig-again');
+  await page.tap('a.eyebrow');
+  await page.tap('#ig-review');
+  assert.equal(await page.locator('.ig-hit').count(),1);
+  await page.tap('[data-subject="sql"]');
+  await page.fill('#ig-editor', 'SELECT id, amount FROM orders');
+  await page.tap('#ig-run');
+  await page.waitForSelector('#ig-result .ig-warn');
+  await page.fill('#ig-editor', await page.textContent('#ig-lab pre'));
+  await page.tap('#ig-run');
+  await page.waitForSelector('#ig-result .ig-good');
+  await checkWidths(page,'SQL lab');
+  await page.reload();
+  await page.waitForSelector('#ig-known[aria-pressed="true"]');
+  assert.equal(await page.inputValue('#ig-editor'),await page.textContent('#ig-lab pre'));
+  await page.tap('[data-subject="DSA"]');
+  await page.waitForSelector('#list');
   assert.deepEqual(errors,[]);
 }
 
